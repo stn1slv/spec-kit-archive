@@ -8,6 +8,9 @@
 # sample spec-kit project plus one baseline per released version)
 tests/
 
+# README banner, shown only on GitHub
+assets/
+
 # Local agent and editor settings
 .claude/
 
