@@ -1,4 +1,6 @@
-# Spec-Kit Archive
+<p align="center">
+  <img src="assets/banner.png" alt="spec-kit-archive: fold merged features into project memory" width="800">
+</p>
 
 A Spec-Kit extension to archive merged features into the main project memory.
 
