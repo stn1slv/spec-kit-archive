@@ -21,25 +21,34 @@ VERSION_WORDS = {"version", "versions", "spec-kit", "before", "from", "until", "
 def check(root=ROOT):
     errors, warnings = [], []
     read = lambda name: (root / name).read_text(encoding="utf-8")
-    version = re.search(r'^\s+version:\s*"([^"]+)"', read("extension.yml"), re.M).group(1)
-    latest = re.search(r"^## \[(\d[^\]]*)\]", read("CHANGELOG.md"), re.M).group(1)
-    if latest != version:
-        errors.append(f"CHANGELOG.md starts with {latest}, extension.yml has {version}")
-    for url in re.findall(r"archive/refs/tags/v([\d.]+)\.zip", read("README.md")):
+    found = re.search(r'^\s+version:\s*"([^"]+)"', read("extension.yml"), re.M)
+    if not found:
+        return ["extension.yml has no version"], warnings
+    version = found.group(1)
+    latest = re.search(r"^## \[(\d[^\]]*)\]", read("CHANGELOG.md"), re.M)
+    if not latest:
+        errors.append("CHANGELOG.md has no version heading")
+    elif latest.group(1) != version:
+        errors.append(f"CHANGELOG.md starts with {latest.group(1)}, extension.yml has {version}")
+    urls = re.findall(r"archive/refs/tags/v([\d.]+)\.zip", read("README.md"))
+    if not urls:
+        errors.append("README.md has no install URL with a version")
+    for url in urls:
         if url != version:
-            errors.append(f"a README install URL names v{url}, extension.yml has {version}")
+            errors.append(f"README.md has an install URL for v{url}, extension.yml has {version}")
 
     command = read("commands/archive.md")
     steps = set(re.findall(r"^#{2,4} (?:Step )?(\d+(?:\.\d+)*)[ :]", command, re.M))
     for number, line in enumerate(command.splitlines(), 1):
         prose = re.sub(r"`[^`]*`|https?://\S+", "", line)
-        # "Step 3", and a bare "2.4" or "5.1.1" unless the word before it marks a version.
-        for word, step in re.findall(r"(?:(\S+) )?(?<![\w.$-])(\d(?:\.\d){0,2})(?![\w-]|\.\d)", prose):
-            is_step = word.strip("(*").lower() in ("step", "steps")
-            is_version = word.strip("(*").lower() in VERSION_WORDS
-            # "step 9" in lower case is an item of a numbered list inside a step.
-            if step not in steps and (word.startswith("Step") if "." not in step else is_step or not is_version):
-                errors.append(f"commands/archive.md:{number}: step {step} does not exist")
+        # "step 9" in lower case is an item of a numbered list inside a step.
+        named = re.findall(r"\bSteps? (\d+(?:\.\d+)*)|\bsteps? (\d+(?:\.\d+)+)", prose)
+        # A bare "2.4" or "5.1.1" is a step unless the word before it marks a version.
+        bare = re.findall(r"(?:(\S+) )?(?<![\w.$-])(\d(?:\.\d){1,2})(?![\w-]|\.\d)", prose)
+        cited = {a or b for a, b in named}
+        cited |= {step for word, step in bare if word.strip("(*").lower() not in VERSION_WORDS}
+        for step in sorted(cited - steps):
+            errors.append(f"commands/archive.md:{number}: step {step} does not exist")
 
     baseline = root / f"tests/fixture/BASELINE-v{version}.md"
     digest = hashlib.sha256((root / "commands/archive.md").read_bytes()).hexdigest()[:16]

@@ -17,7 +17,7 @@ python3 -m unittest discover -s tests            # the checks, the saved states,
 python3 tests/check_memory.py PATH_TO_PROJECT    # the memory of any project
 ```
 
-Only the Python standard library is needed. `check_memory.py` reads files and writes nothing.
+Only the Python standard library is needed, except that behaviour case `S4` needs PyYAML: its preset is read by the project's own resolver. `check_memory.py` reads files and writes nothing.
 
 **Errors** are states that the command forbids. The exit code is 1.
 
@@ -29,7 +29,7 @@ Only the Python standard library is needed. `check_memory.py` reads files and wr
 | `pending`, `bad-retired-line`, `unknown-replacement` | A `RETIRED:` line is unfinished, or its replacement is neither live nor retired |
 | `resolved-contradiction`, `duplicate-contradiction`, `contradictions-not-last` | The contradictions list holds a resolved pair, a pair twice, or is not the last section |
 
-**Warnings** can be correct, so they fail only with `--strict`. Memory from older versions has `legacy-ref`, `no-source` and `scaffolding`. The others are `duplicate-ref`, `dangling-id`, `bad-contradiction-line`, `missing-item` for a quoted phrase, and `item-not-cited`.
+**Warnings** can be correct, so they fail only with `--strict`. Memory from older versions has `legacy-ref`, `no-source` and `scaffolding`. The others are `duplicate-ref`, `dangling-id`, `bad-contradiction-line`, `missing-item` for a quoted phrase or a ref that names neither an ID nor a phrase, and `item-not-cited`.
 
 `item-not-cited` deserves attention: a numbered item of an archived feature is neither cited in `spec.md` nor retired. The item was lost, was withheld because of a constitution conflict, or was added to the feature after archiving.
 

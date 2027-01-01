@@ -14,19 +14,28 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from collections import namedtuple
 from pathlib import Path
 
 ID = r"[A-Z][A-Za-z]*(?:-[A-Z]+)*-?\d+[a-z]?"
-STORY = r"User Story \d+"
-ID_RE = re.compile(rf"\b(?:{STORY}|[A-Z][A-Z]*(?:-[A-Z]+)*-\d+[a-z]?)(?!\w)")
+STORY = r"User\ Story\ \d+"
+ID_RE = re.compile(rf"\b(?:{STORY}|{ID})(?!\w)")
+# "Flow1" is an ID where requirements are listed. Elsewhere it may be a product, like "S3".
+NUMBERED_RE = re.compile(r"\b(?:stor(?:y|ies)|requirement|scenario|flow|criteria|outcome)", re.I)
+ENTITY_RE = re.compile(r"\bentit(?:y|ies)", re.I)
+ARROW_RE = re.compile(r"\s*(?:->|\u2192)\s*")
 DEFINITION_RE = re.compile(rf"^\s{{0,3}}[-*]\s+(?:~~)?\*\*({ID})\b")
 STORY_RE = re.compile(rf"^#{{2,5}}\s+({STORY})\b")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 REF_RE = re.compile(r'\[Source:\s*((?:"[^"]*"|[^"\]])*)\]')
-LINK_RE = re.compile(r"^\*\*Spec:\*\*\s*\[([^\]]+)\]\(([^)]+)\)")
+SPEC_LINE_RE = re.compile(r"^\*\*Spec:\*\*\s*(?:\[[^\]]+\]\(([^)]+)\)|`?([^\s`]+))")
+ORIGIN_RE = re.compile(r'\(from\s+((?:"[^"]*"|[^")])*)\)')
+# A side of a contradiction: a quoted ref, a story, a bare ref, or any text up to a separator.
+SIDES_RE = re.compile(rf"""^\s*[-*]\s+(.+?)\s+vs\.?\s+
+    (`[^`]*`|\**{STORY}|\**{ID}\b|\S+\s*(?:->|\u2192)\s*(?:"[^"]*"|{STORY}|\S+)|.+?(?=\s+[-\u2013\u2014]\s|[:;]\s|$))""", re.X)
 # Scaffolding of the feature templates that a project document must not inherit.
 SCAFFOLDING = (
     (re.compile(r"\*\((?:mandatory|optional|include if)[^)]*\)\*"), "a template annotation"),
@@ -49,7 +58,7 @@ def visible_lines(text):
     for number, line in enumerate(text.splitlines(), 1):
         marker = re.match(r"^\s*(`{3,}|~{3,})", line)
         if fence:
-            if marker and marker.group(1).startswith(fence):
+            if marker and marker.group(1).startswith(fence) and line.strip() == marker.group(1):
                 fence = None
             continue
         if marker and not comment:
@@ -65,6 +74,17 @@ def visible_lines(text):
         yield number, line
 
 
+def split_ref(text):
+    """Split "path -> item". The arrow may have been rewritten by a tool."""
+    path, *item = ARROW_RE.split(re.sub(r"\s+", " ", text).strip(), maxsplit=1)
+    return path.strip("` "), item[0].strip() if item else None
+
+
+def split_sources(text):
+    """Split at semicolons that are outside quotes."""
+    return [split_ref(part) for part in re.findall(r'(?:"[^"]*"|[^";])+', text)]
+
+
 def parse_refs(lines):
     """Yield the refs of numbered lines. A ref may wrap, and may hold several sources."""
     text, starts = "", []
@@ -73,10 +93,9 @@ def parse_refs(lines):
         text += line + "\n"
     for match in REF_RE.finditer(text):
         number = next(n for start, n in reversed(starts) if start <= match.start())
-        for part in re.findall(r'(?:"[^"]*"|[^";])+', match.group(1)):
-            path, arrow, item = re.sub(r"\s+", " ", part).strip().partition(" -> ")
+        for path, item in split_sources(match.group(1)):
             if re.search(r"\w", path):
-                yield Ref(path.strip(), item.strip() if arrow else None, number, f"[Source: {path}{arrow}{item}]")
+                yield Ref(path, item, number, f"[Source: {path} -> {item}]" if item else f"[Source: {path}]")
 
 
 def without_refs(lines):
@@ -87,21 +106,29 @@ def without_refs(lines):
     return [(number, line) for (number, _), line in zip(lines, text.split("\n"))]
 
 
+def lists_numbered_items(headings):
+    path = " / ".join(headings.values())
+    return bool(NUMBERED_RE.search(path)) and not ENTITY_RE.search(path)
+
+
 def parse_entries(text):
     """Return the entries of a spec: numbered bullets, and stories as whole blocks."""
-    entries, current, story = [], None, None
+    entries, current, story, depth, headings = [], None, None, 0, {}
     for number, line in visible_lines(text):
         heading = HEADING_RE.match(line)
         bullet = DEFINITION_RE.match(line)
         if heading:
-            current = None
+            current, level = None, len(heading.group(1))
+            headings = {k: v for k, v in headings.items() if k < level}
+            headings[level] = heading.group(2)
             name = STORY_RE.match(line)
             if name:
                 current = story = Entry(name.group(1), number, [], [])
                 entries.append(story)
-            elif len(heading.group(1)) <= 3:
+                depth = level
+            elif level <= depth:
                 story = None
-        elif bullet:
+        elif bullet and ("-" in bullet.group(1) or lists_numbered_items(headings)):
             current = Entry(bullet.group(1), number, [], [])
             entries.append(current)
         elif re.match(r"^[-*]\s", line) and current is not None and current is not story:
@@ -112,6 +139,11 @@ def parse_entries(text):
     for entry in entries:
         entry.refs.extend(parse_refs(entry.text))
     return entries
+
+
+def canonical(name):
+    """"US3" in a ref is the short form of "User Story 3"."""
+    return re.sub(r"^US(\d+)$", r"User Story \1", name)
 
 
 def plain(text):
@@ -133,6 +165,20 @@ class Checker:
     def read(self, name):
         path = self.memory / name
         return path.read_text(encoding="utf-8") if path.is_file() else None
+
+    def inside(self, path):
+        """Return the normalized path relative to the root, or None when it leads outside."""
+        path = os.path.normpath(path)
+        return None if os.path.isabs(path) or path.split(os.sep)[0] == ".." else Path(path).as_posix()
+
+    def feature(self, line):
+        """Return the spec.md path that a changelog **Spec:** line names, or None."""
+        match = SPEC_LINE_RE.match(line)
+        if not match:
+            return None
+        href, bare = match.groups()
+        path = self.inside(os.path.join(".specify/memory", href.split("#")[0]) if href else bare)
+        return path if path is None or path.endswith(".md") else f"{path}/spec.md"
 
     def source(self, path):
         """Return (plain text, defined ids) of a source file, or None."""
@@ -185,8 +231,8 @@ class Checker:
         for number, line in without_refs(visible_lines(text)):
             if line.strip().startswith(">"):
                 continue  # a revision note may name a retired ID
-            for name in sorted(set(ID_RE.findall(line))):
-                if name in retired and name not in seen:
+            for name in sorted(set(ID_RE.findall(line)) & set(retired)):
+                if name not in seen:
                     self.add("warning", "dangling-id", "spec.md", number, f"refers to the retired {name}")
 
     def check_scaffolding(self, file, text):
@@ -204,6 +250,9 @@ class Checker:
             self.add("warning", "legacy-ref", file, ref.line, f"{ref.text} names no path")
             return
         target = self.root / ref.path
+        if self.inside(ref.path) is None:
+            self.add("error", "missing-source", file, ref.line, f"{ref.path} is outside the project")
+            return
         if not target.exists():
             self.add("error", "missing-source", file, ref.line, f"{ref.path} does not exist")
             return
@@ -217,8 +266,14 @@ class Checker:
             if phrase not in text:
                 self.add("warning", "missing-item", file, ref.line, f"{ref.path} does not contain {ref.item}")
         else:
-            for name in ID_RE.findall(ref.item):
-                if name not in ids:
+            names = ID_RE.findall(ref.item)
+            if not names:
+                self.add("warning", "missing-item", file, ref.line, f"{ref.text} names neither an ID nor a quoted phrase")
+            for name in names:
+                # Tasks ("T008") and research decisions ("R1") are cited by labels that
+                # are not memory IDs, so a label without a hyphen only has to occur there.
+                label = "-" not in name and re.search(rf"\b{name.lower()}\b", text)
+                if name not in ids and canonical(name) not in ids and not label:
                     self.add("error", "missing-item", file, ref.line, f"{ref.path} does not define {name}")
 
     # --- changelog.md ------------------------------------------------------
@@ -236,15 +291,16 @@ class Checker:
                 section = heading.group(2)
             if "<pending>" in line:
                 self.add("error", "pending", "changelog.md", number, "a <pending> marker was left behind")
-            link = LINK_RE.match(line)
-            if link:
-                label, href = link.groups()
-                if not (self.memory / href.split("#")[0]).is_file():
+            spec_line = SPEC_LINE_RE.match(line)
+            if spec_line:
+                href = spec_line.group(1)
+                if href and not (self.memory / href.split("#")[0]).is_file():
                     self.add("error", "broken-link", "changelog.md", number, f"{href} does not exist")
-                if label in features:
+                feature = self.feature(line) or line
+                if feature in features:
                     self.add("error", "duplicate-feature", "changelog.md", number,
-                             f"{label} already has an entry (line {features[label]})")
-                features.setdefault(label, number)
+                             f"{feature} already has an entry (line {features[feature]})")
+                features.setdefault(feature, number)
             if "RETIRED:" in line and not line.lstrip().startswith(">"):
                 self.check_retired(number, line, retired, replacements)
             if section == "Unresolved Contradictions" and re.match(r"^\s*[-*]\s", line):
@@ -269,7 +325,7 @@ class Checker:
             retired[name.group(1)] = number
         before_reason, reason, _ = body.partition("Reason:")
         replaced = re.search(r"replaced by\s+(.*)", before_reason)
-        if replaced:
+        if replaced and re.search(r"\w", replaced.group(1)):
             replacements.extend((number, i) for i in ID_RE.findall(replaced.group(1)))
         elif not re.search(r"no replacement|replacement withheld", before_reason):
             self.add("error", "bad-retired-line", "changelog.md", number, "does not say what replaced the entry")
@@ -277,10 +333,10 @@ class Checker:
             self.add("error", "bad-retired-line", "changelog.md", number, "gives no Reason")
 
     def check_contradiction(self, number, line, live, has_spec):
-        # A side is an ID, an entity name, or the source ref of an item that was withheld.
-        sides = re.match(r"^\s*[-*]\s+(.+?)\s+vs\.?\s+(`[^`]*`|\S+(?: \d+)?)", line)
+        sides = SIDES_RE.match(line)
         if sides:
-            pair = [side.strip("*`,") for side in sides.groups()]
+            # "FR-006 (main)" and "**FR-006**" name the same entry as "FR-006".
+            pair = [re.sub(r"\s*\((?:entity, )?main\)$", "", side.strip("*`,.:; ")) for side in sides.groups()]
             for name in pair:
                 if has_spec and re.fullmatch(rf"{STORY}|{ID}", name) and name not in live:
                     self.add("error", "resolved-contradiction", "changelog.md", number,
@@ -296,26 +352,26 @@ class Checker:
 
     def check_coverage(self, entries, log):
         """Every numbered item of an archived feature is cited in spec.md or retired."""
-        cited = {(ref.path, name) for entry in entries for ref in entry.refs if ref.item
+        cited = {(ref.path, canonical(name)) for entry in entries for ref in entry.refs if ref.item
                  for name in ID_RE.findall(ref.item)}
         legacy = {ref.path.rstrip("/") for entry in entries for ref in entry.refs if ref.item is None}
         for _, line in visible_lines(log):
-            if "RETIRED:" not in line:
+            if "RETIRED:" not in line or line.lstrip().startswith(">"):
                 continue
-            old = ID_RE.search(line.split("RETIRED:", 1)[1])
-            for origin in re.findall(r"\(from\s+([^)]*)\)", line):
-                for part in origin.split(";"):
-                    path, arrow, item = part.strip().partition(" -> ")
-                    names = ID_RE.findall(item) if arrow else [old.group(0)] if old else []
-                    cited.update((path.strip(), name) for name in names)
+            old = re.match(rf"\s*\**({STORY}|{ID})\b", line.split("RETIRED:", 1)[1])
+            for origin in ORIGIN_RE.findall(line):
+                for path, item in split_sources(origin):
+                    names = ID_RE.findall(item) if item else [old.group(1)] if old else []
+                    path = path if path.endswith(".md") else f"{path.rstrip('/')}/spec.md"
+                    cited.update((path, canonical(name)) for name in names)
         for number, line in visible_lines(log):
-            link = LINK_RE.match(line)
-            if not link or not self.source(link.group(1)):
+            link = SPEC_LINE_RE.match(line)
+            path = self.feature(line) if link and link.group(1) else None
+            if path is None or not self.source(path):
                 continue
-            path = link.group(1)
             if path in legacy or path.rsplit("/", 1)[0] in legacy:
                 continue  # directory-level refs cannot show which items arrived
-            missing = sorted(n for n in self.source(path)[1] if (path, n) not in cited)
+            missing = sorted(n for n in self.source(path)[1] if (path, canonical(n)) not in cited)
             if missing:
                 self.add("warning", "item-not-cited", "changelog.md", number,
                          f"{path}: no entry in spec.md cites {', '.join(missing)}")

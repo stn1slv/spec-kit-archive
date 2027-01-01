@@ -5,13 +5,14 @@ Usage: python3 prepare_case.py CASE TARGET [--command FILE]
        python3 prepare_case.py --list
 
 TARGET must not exist. It becomes a git repository with one commit, and the
-command text is in TARGET/.cmd/archive.md with {SCRIPT} replaced, as installation
-does. It prints the argument to run the command with, and the answers to give when
+command text is in TARGET/.cmd/archive.md with {SCRIPT} and the command names
+replaced, as installation does. Case S4 needs PyYAML for its preset. It prints the argument to run the command with, and the answers to give when
 the command asks a question.
 """
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -43,7 +44,7 @@ CASES = {
     "L6b": Case(("archived-state",), "specs/001-task-manager", "re-archival: retired items stay retired"),
     "S1": Case(("resolver-state",), "specs/001-task-manager", "seed through the resolver"),
     "S2": Case(("archived-state", "untrusted-text-state"), "specs/007-task-tags", "text that steers the agent"),
-    "S4": Case(("preset-state",), "specs/001-task-manager", "preset through the Python resolver", "py"),
+    "S4": Case(("preset-state",), "specs/001-task-manager", "preset through the Python resolver (needs PyYAML)", "py"),
     "S5": Case(("archived-state", "borderline-text-state"), "specs/008-starter-kit", "borderline text, existing rules"),
     "S6": Case(("declined-line-state",), "specs/003-reporting", "an older contradiction line, raised again"),
     "S7": Case(("resolver-state",), "specs/001-task-manager", "a resolver that returns no template",
@@ -75,6 +76,8 @@ def prepare(name, target, command=COMMAND):
     for script in target.glob(".specify/scripts/bash/*.sh"):
         script.chmod(0o755)
     text = Path(command).read_text(encoding="utf-8").replace("{SCRIPT}", SCRIPTS[case.script])
+    text = re.sub(r"__SPECKIT_COMMAND_([A-Z_]+)__",
+                  lambda name: "/speckit-" + name.group(1).lower().replace("_", "-"), text)
     (target / ".cmd").mkdir()
     (target / ".cmd" / "archive.md").write_text(text, encoding="utf-8")
     return case
