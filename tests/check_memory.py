@@ -125,6 +125,7 @@ class Checker:
         self.memory = self.root / ".specify" / "memory"
         self.findings = []
         self.sources = {}
+        self.pairs = {}
 
     def add(self, level, code, file, line, message):
         self.findings.append(Finding(level, code, file, line, message))
@@ -276,15 +277,15 @@ class Checker:
             self.add("error", "bad-retired-line", "changelog.md", number, "gives no Reason")
 
     def check_contradiction(self, number, line, live, has_spec):
-        pair = re.match(rf"^\s*[-*]\s+\**({STORY}|{ID})\**\s+vs\.?\s+\**({STORY}|{ID})\b", line)
-        if pair and has_spec:
-            for name in pair.groups():
-                if name not in live:
+        # A side is an ID, an entity name, or the source ref of an item that was withheld.
+        sides = re.match(r"^\s*[-*]\s+(.+?)\s+vs\.?\s+(`[^`]*`|\S+(?: \d+)?)", line)
+        if sides:
+            pair = [side.strip("*`,") for side in sides.groups()]
+            for name in pair:
+                if has_spec and re.fullmatch(rf"{STORY}|{ID}", name) and name not in live:
                     self.add("error", "resolved-contradiction", "changelog.md", number,
                              f"{name} is no longer in spec.md, so the line must be deleted")
-        if pair:
-            key = frozenset(pair.groups())
-            first = self.__dict__.setdefault("pairs", {}).setdefault(key, number)
+            first = self.pairs.setdefault(frozenset(pair), number)
             if first != number:
                 self.add("error", "duplicate-contradiction", "changelog.md", number,
                          f"the pair is already listed on line {first}")

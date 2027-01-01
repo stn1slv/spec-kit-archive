@@ -54,6 +54,8 @@ MUTATIONS = [
     ("archived", LOG, LINK, "[specs/001-task-manager/spec.md](../../specs/001-task-manager/spec.md)",
      "error", "duplicate-feature"),
     ("declined", LOG, PAIR, "- FR-004 vs FR-011 — ", "error", "resolved-contradiction"),
+    ("declined", LOG, PAIR, "- FR-004 vs `specs/003-reporting/spec.md -> FR-002` — ", "error",
+     "resolved-contradiction"),
     ("declined", LOG, PAIR, PAIR + "again. Raised by specs/003-reporting.\n" + PAIR, "error", "duplicate-contradiction"),
     ("declined", LOG, PAIR, "- FR-008 vs FR-011, no origin\n" + "- FR-008 vs FR-010 — ", "warning",
      "bad-contradiction-line"),
