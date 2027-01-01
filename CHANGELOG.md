@@ -5,6 +5,22 @@ All notable changes to the Archive extension will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`--dry-run`** prints the impact map, the questions and the findings, and ends. It creates and changes no file, and it names hooks without running them. It can be combined with the scope modifiers.
+
+### Changed
+
+- **The command stops when a required question has no answer.** It said "wait for answers" but not what to do when none came, so some agents stopped and others chose for the user. Now the run ends with the open questions and nothing written. This changes unattended runs: a feature that raises a required question is no longer archived until somebody replies. An instruction given at the start, such as "finish without asking", is not a reply. A reply that chooses nothing ("decide later") is accepted and has a defined outcome for each kind of question.
+- **Memory files are created after the questions.** Step 0.4 created empty seeds before the first question, so a run that stopped there left files behind. Step 0.4 now only records what is needed, and the new step 5.0 creates it.
+
+### Fixed
+
+- **An open conflict between two plan values has one form.** When nobody chose between, for example, "single region" and "multi-region", some runs kept both and some dropped one. The field now keeps its value with a `NEEDS CLARIFICATION` marker that names both, and a later run that writes the field asks again.
+- **A confirmed removal of an entity whose replacement is withheld.** Two rules disagreed: one removed the entity, the other kept it. The entity now stays, the question says so beforehand, and the changelog line for the pair ends in `incoming definition withheld`.
+
 ## [1.4.1] - 2027-01-01
 
 ### Fixed

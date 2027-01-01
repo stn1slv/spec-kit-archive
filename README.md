@@ -57,7 +57,7 @@ specify extension add archive --from https://github.com/stn1slv/spec-kit-archive
 
 **One feature per run.** There is no batch or range mode: `specs/001 thru specs/008` and `specs/00*` are rejected. Archive several features by running the command once per feature, in ascending order, so each run builds on the previous one.
 
-**When to run it.** Run it on the default branch after the feature's pull request is merged. Spec Kit has no merge event, so nothing triggers it for you. Running it inside a workflow step or on the feature branch is not recommended: a workflow step runs the agent non-interactively, so the questions in step 3 below cannot be answered; and two branches archived in parallel would each assign the same next requirement IDs and conflict at merge.
+**When to run it.** Run it on the default branch after the feature's pull request is merged. Spec Kit has no merge event, so nothing triggers it for you. Running it inside a workflow step or on the feature branch is not recommended: a workflow step runs the agent non-interactively, so a run that has a required question stops without archiving anything; and two branches archived in parallel would each assign the same next requirement IDs and conflict at merge.
 
 **Keep the feature folder in `specs/` after archiving.** The changelog link, the `[Source: ...]` refs and the `RETIRED:` lines all point to it, and re-archiving needs it. Spec Kit also numbers new features from the folders it finds in `specs/`, so moving the newest one away can give its number to a different feature.
 
@@ -66,6 +66,14 @@ You can optionally restrict the scope of the updates:
 - `--plan-only` updates only `.specify/memory/plan.md`
 - `--changelog-only` updates only `.specify/memory/changelog.md`
 - `--agent-only` updates only the agent context file(s)
+
+**Required questions stop the run.** When a removal, a constitution finding or a conflict between two plan values needs your decision, the command shows its questions and ends its turn. It has written nothing at that point, not even empty memory files. Reply in the same session and it continues. Replies such as "decide later" are accepted: nothing is removed, and the point stays open for a later run. An instruction you give at the start, such as "do not ask me anything", does not count as a reply, because you have not seen the questions yet. A feature without such questions is archived without stopping. One thing can change files before the questions: a mandatory `before_archive` hook that another extension registered.
+
+To see the plan first, add `--dry-run`. It prints the impact map, the questions and the findings, runs no hooks, and changes nothing:
+
+```bash
+/speckit.archive.run specs/007-invoice --dry-run
+```
 
 Free-form text after the feature path is **guidance**, like in the core spec-kit commands:
 
@@ -89,6 +97,6 @@ If you come from OpenSpec: the community `openspec` extension keeps OpenSpec's m
 
 1.  **Resolve paths**: run `check-prerequisites` for the repository root, then take the feature directory from the path you passed.
 2.  **Verify constitution compliance**: check that feature implementations do not violate the project's MUST rules.
-3.  **Map the impact**: ask up to 5 clarifying questions before proceeding, including confirmation of any superseded requirements.
+3.  **Map the impact**: ask up to 5 clarifying questions, including confirmation of any superseded requirements, and wait for your reply. No file is written before it. With `--dry-run` the command ends after this step.
 4.  **Archive the data**: consolidate entities, requirements, dependencies, and architecture notes into the main memory, and apply confirmed supersessions.
 5.  **Report**: list the changed files and say what you should do next.

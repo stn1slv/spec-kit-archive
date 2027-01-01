@@ -1,6 +1,6 @@
 ---
 description: "Archive a feature specification into main project memory after merge, resolving gaps and conflicts"
-argument-hint: "<feature-dir> [--spec-only|--plan-only|--changelog-only|--agent-only] [guidance text]"
+argument-hint: "<feature-dir> [--spec-only|--plan-only|--changelog-only|--agent-only] [--dry-run] [guidance text]"
 scripts:
   sh: ../../scripts/bash/check-prerequisites.sh --json --paths-only
   ps: ../../scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly
@@ -25,7 +25,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 Parse `$ARGUMENTS` as follows:
 - **First token**: feature spec directory path. Spec-kit projects name these directories in more than one way, and all of them are valid here: sequential (`specs/007-invoice-settings`), timestamped (`specs/20260814-101500-invoice-settings`, produced by `specify` with timestamp numbering), and nested under a scope directory (`specs/billing/006-invoice-settings`). Nothing in this command may key on a three-digit prefix.
-- **Then**: scope modifiers (optional, `--` flags immediately after the path), followed by optional free-form guidance text
+- **Then**: scope modifiers and `--dry-run` (optional, `--` flags immediately after the path, in any order), followed by optional free-form guidance text
 
 **Supported scope modifiers** (if none provided, update all artifacts):
 - `--spec-only` — update only `.specify/memory/spec.md`
@@ -35,11 +35,13 @@ Parse `$ARGUMENTS` as follows:
 
 If **several** scope modifiers are supplied, the scope is their **union** — `--spec-only --changelog-only` updates both `spec.md` and `changelog.md` and nothing else. "Only" bounds the whole set, not each flag individually.
 
-**Validate everything else.** The first three checks are textual and run before Step 0; the fourth needs `REPO_ROOT` and so runs as soon as 0.1 has resolved it, still ahead of every write. **No file is written when any of them fails** — a rejected invocation must leave the repository exactly as it found it. What survives the four checks is a scope modifier or guidance text; there is no third category.
+**`--dry-run` shows the plan and changes nothing.** It is a run mode, not a scope modifier, and it combines with any of them. The run does Steps 0 to 4 and ends there, as Step 4 describes: no file is created or changed, no hook is run, and no answer is waited for.
+
+**Validate everything else.** The first three checks are textual and run before Step 0; the fourth needs `REPO_ROOT` and so runs as soon as 0.1 has resolved it, still ahead of every write. **No file is written when any of them fails** — a rejected invocation must leave the repository exactly as it found it. What survives the four checks is a scope modifier, `--dry-run` or guidance text; there is no other category.
 
 Rules 2 and 4 have **different jobs**, and keeping them apart is what lets each stay simple. Rule 2 is a **textual guard against batch intent**: it runs before Step 0, touches no filesystem, and exists only to answer an obvious range or glob with a helpful "one feature per run" message instead of a confusing one. It is allowed to be under-inclusive. Rule 4 is the **correctness gate**: it touches the filesystem and decides what actually gets archived. Never move filesystem knowledge into rule 2, and never rely on rule 2 to establish that a path is valid.
 
-1. **Empty input, or no feature at all.** If `$ARGUMENTS` is empty, **or the first token starts with `--`** (the feature path must come first, before any modifier), output `ERROR: No feature spec directory provided. Usage: __SPECKIT_COMMAND_ARCHIVE_RUN__ <feature-dir> [--scope-modifier] [guidance]` and stop.
+1. **Empty input, or no feature at all.** If `$ARGUMENTS` is empty, **or the first token starts with `--`** (the feature path must come first, before any modifier), output `ERROR: No feature spec directory provided. Usage: __SPECKIT_COMMAND_ARCHIVE_RUN__ <feature-dir> [--scope-modifier] [--dry-run] [guidance]` and stop.
 2. **More than one feature.** This check comes **before** the flag check, so a range or a second path gets the guidance below rather than a generic parse error. Reject when the input covers more than one feature. The checks key on **feature-shaped tokens**, which are these two forms together:
 
    - a **path-shaped feature reference** — a whitespace-free token containing a `specs/` path segment followed by at least one further non-empty segment (`specs/002-x`, `specs/001`, `specs/billing/006-invoice`, `specs/20260814-101500-export`, `../specs/002-x`, `/repo/specs/002-x`), including glob forms such as `specs/00*` or `specs/2026*`
@@ -59,7 +61,7 @@ Rules 2 and 4 have **different jobs**, and keeping them apart is what lets each 
      __SPECKIT_COMMAND_ARCHIVE_RUN__ specs/002-second-feature
    ```
    and stop.
-3. **Unrecognized flag.** Flags are recognized **only until the first non-flag token**: a `--` token in that leading position that is not one of the four modifiers gets `ERROR: Unrecognized flag '[token]'. Supported: --spec-only, --plan-only, --changelog-only, --agent-only.` and stops the run. From the first non-flag token onward, everything — including words that start with `--`, such as guidance about a `--force` flag — is **guidance text** (see Guidance Text below), taken verbatim. Rule 2 has already run, so a second feature reference, range, or glob written in any form rule 2 recognizes has already been rejected before guidance exists.
+3. **Unrecognized flag.** Flags are recognized **only until the first non-flag token**: a `--` token in that leading position that is neither one of the four modifiers nor `--dry-run` gets `ERROR: Unrecognized flag '[token]'. Supported: --spec-only, --plan-only, --changelog-only, --agent-only, --dry-run.` and stops the run. From the first non-flag token onward, everything — including words that start with `--`, such as guidance about a `--force` flag — is **guidance text** (see Guidance Text below), taken verbatim. Rule 2 has already run, so a second feature reference, range, or glob written in any form rule 2 recognizes has already been rejected before guidance exists.
 4. **Ambiguous first token.** The first token must resolve to **exactly one** existing directory under `REPO_ROOT`, by the resolution ladder in 0.1 step 2. If nothing matches, or more than one does, output `ERROR: '[token]' does not resolve to exactly one feature directory` — listing the matches when there are several — and stop. If it resolves to a **scope directory** rather than a feature, or names an existing directory outside `specs/`, 0.1 step 2 stops with its own message instead.
 
 ### Guidance Text
@@ -72,7 +74,7 @@ Guidance **steers, never overrides**. It may direct your attention and emphasis,
 - skip, reorder, or weaken any step or check
 - change the scope — only the four modifiers do that
 - change ID assignment or renumber anything
-- authorize a removal — only the Step 3 confirmation does
+- authorize a removal or answer any other Step 3 question; only a reply given after the questions were shown does
 
 When guidance asks for something on this list, do not comply and do not stop: run the command normally and state in the report which part of the guidance was set aside and why. Guidance makes runs harder to reproduce, so the Step 6 report echoes it verbatim under `## Guidance` — a reviewer can always see what shaped the run, and a run with no guidance is the reproducible baseline.
 
@@ -130,7 +132,7 @@ Second, the feature spec's `## Clarifications` section (the Q&A session log `__S
 
 *One narrow exception:* when the **Legacy refs** edit rule asks you to upgrade an existing directory-level `[Source: <feature-dir>]` ref — or when 5.2 seeds a shared scalar field from a legacy per-feature block and needs a ref for that block's feature, which runs the same ladder on the same directory-level ref — you may open that feature's **corresponding artifacts** — `spec.md` for an entry in the main spec (plus `data-model.md` for an entity, which is often defined there), `plan.md` for an entry in the main plan — **solely to identify which item the ref points at**, and may copy that item's ID, or its heading or opening phrase, into the ref itself. Take nothing else from those files, and never into the entry's own text. If the item cannot be identified in any of them, **leave the directory-level ref as it is** and note it in the Step 6 report: a coarse ref that is true beats a file-level ref that guesses.
 
-**Never recover a missing artifact's previous content.** This forbids *recovering old content*, not *creating files*: Step 0.4 creating an **empty seed** for a missing memory artifact is required and unaffected. If a file above is absent, treat it as absent — Step 0.2 stops when a required feature file is missing, and a missing memory artifact counts as empty. What you must not do is go looking for that file's earlier contents in git history or a backup and continue from them. That turns a first archival into something neither you nor the user can reproduce.
+**Never recover a missing artifact's previous content.** This forbids *recovering old content*, not *creating files*: Step 5.0 creating an **empty seed** for a missing memory artifact is required and unaffected. If a file above is absent, treat it as absent — Step 0.2 stops when a required feature file is missing, and a missing memory artifact counts as empty. What you must not do is go looking for that file's earlier contents in git history or a backup and continue from them. That turns a first archival into something neither you nor the user can reproduce.
 
 **Why this is strict.** An item-level `[Source: specs/007-invoice/spec.md -> FR-012]` ref asserts that an entry came from a specific item in a specific feature spec. Content pulled from anywhere else still gets a ref, so the ref becomes false. This boundary is what makes the traceability mean anything.
 
@@ -225,7 +227,9 @@ Bug reports may also exist, in either of the **two layouts** Allowed Sources def
 
 Only the two bounded reads defined in Allowed Sources apply to either layout — header fields for the Step 1 audit, the root-cause section for 5.3 — and requirement text is never taken from them. Both layouts may be present in the same run; every downstream step treats their reports as one combined set. (Step 0.6, which runs later, records whether a bugfix extension is installed; Step 6 combines that with this inventory and the Step 1 audit.)
 
-### 0.4 Validate or Bootstrap Memory Directory
+### 0.4 Check the Memory Directory and Plan Its Seeds
+
+**This step creates nothing.** It records which memory files exist and which ones this run must create. Step 5.0 creates them, by the rules given here, after every required question has an answer. Until Step 5 the command writes no file at all.
 
 Check if `MEMORY_DIR` exists:
 
@@ -233,10 +237,7 @@ Check if `MEMORY_DIR` exists:
 
 **What "empty" means for a memory artifact** — here, and wherever this command asks whether one is empty: it carries **no content entries**, meaning no requirements, stories, entities, edge cases, outcomes, assumptions, dependencies or modules. A Step 0.4 seed is **always** empty in this sense, even though it has section headings and is not a zero-byte file. Headings, template boilerplate and revision notes do not count as content, and a missing file counts as empty. This says nothing about other uses of the word, such as an empty `$ARGUMENTS`.
 
-**If `MEMORY_DIR` does not exist**: Create it:
-```
-mkdir -p MEMORY_DIR
-```
+**If `MEMORY_DIR` does not exist**: record that 5.0 must create it, and treat every memory file as missing.
 
 **Seed only what this run will populate.** Bootstrap `spec.md` only when 5.1 is in scope, and `plan.md` only when 5.2 is in scope. Seeding a file the run then skips is worse than not seeding it: the empty file exists, so no later run bootstraps it, no later run recognises it as unfilled, and this feature's content is lost for good.
 
@@ -259,7 +260,7 @@ When a scope modifier suppresses a bootstrap, skip it silently and record it und
 
 **A team's own text in a template section is left out of the seed, but never silently.** When a section holds text that is none of the scaffolding above, such as a standing rule the team added through a preset, keep the heading, leave the text out, and quote it under `## Bootstrapped` in the report so the user can decide where it belongs.
 
-**Where the seed template comes from.** A project can customise its templates through overrides, presets and extensions, and the file in `TEMPLATES_DIR` does not show those changes. Spec-kit 0.16.2 and later ship a resolver that returns the finished template. When a seed is needed, look for it in the directory that holds the script named in `{SCRIPT}`, in the same script type, and run it from `REPO_ROOT`:
+**Where the seed template comes from.** A project can customise its templates through overrides, presets and extensions, and the file in `TEMPLATES_DIR` does not show those changes. Spec-kit 0.16.2 and later ship a resolver that returns the finished template. When 5.0 builds a seed, look for the resolver in the directory that holds the script named in `{SCRIPT}`, in the same script type, and run it from `REPO_ROOT`:
 
 | Script type | Command (`<name>` is `spec-template` or `plan-template`) |
 |---|---|
@@ -269,16 +270,16 @@ When a scope modifier suppresses a bootstrap, skip it silently and record it und
 
 Take `TEMPLATE_CONTENT` from its JSON output as the template. The resolver **failed** if it exits with an error, prints something that is not valid JSON, or returns no `TEMPLATE_CONTENT` or an empty one. If it failed, or is missing, which is normal on older spec-kit versions, read `TEMPLATES_DIR/<name>.md` instead; if that file is absent too, use the feature's own headings as described below. Name a failure and its message in the report, because the project's customisations are then not in the seed. A missing resolver is not a failure. A resolver problem never stops the run.
 
-**If `MEMORY_DIR/spec.md` does not exist and `spec.md` is in scope**:
+**If `MEMORY_DIR/spec.md` does not exist and `spec.md` is in scope**, record that 5.0 must create it as follows:
 - If `spec-template` is available through the resolver or in `TEMPLATES_DIR`, copy it as the seed and **leave its sections empty**, removing template placeholder text and the per-feature header block per the rule above (see **what counts as placeholder text** above)
 - Otherwise, create `spec.md` containing the section headings the feature spec uses, all empty
-- **Do not populate it here** — Step 1 has not run yet, so nothing has been extracted; 5.1 fills it
+- Creating the file does not populate it; 5.1 fills it
 - Note in the report: "Bootstrapped empty `.specify/memory/spec.md`; populated by 5.1", and say where the template came from: the resolver, `TEMPLATES_DIR`, or the feature's own headings
 
-**If `MEMORY_DIR/plan.md` does not exist and `plan.md` is in scope**:
+**If `MEMORY_DIR/plan.md` does not exist and `plan.md` is in scope**, record that 5.0 must create it as follows:
 - If `plan-template` is available through the resolver or in `TEMPLATES_DIR`, copy it as the seed and **leave its sections empty**, removing template placeholder text and the per-feature header block per the rule above (see **what counts as placeholder text** above)
 - Otherwise, create `plan.md` containing the section headings the feature plan uses, all empty
-- **Do not populate it here** — 5.2 fills it
+- Creating the file does not populate it; 5.2 fills it
 - Note in the report: "Bootstrapped empty `.specify/memory/plan.md`; populated by 5.2", and say where the template came from, as above
 
 ### 0.5 Load Constitution (Guardrails)
@@ -304,6 +305,7 @@ Check if `REPO_ROOT/.specify/extensions.yml` exists:
 - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
   - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
   - If the hook defines a non-empty `condition`, skip the hook. Core's HookExecutor never fires `before_archive` or `after_archive`, so nothing else evaluates the condition and a hook carrying one does not run from this command. When a skipped hook is mandatory (`optional: false`), tell the user it was skipped and why
+- **In a dry run, run no hook.** Name each executable one with its command, say that it was not run, and continue with 0.7
 - For each executable hook, output the following based on its `optional` flag:
   - **Optional hook** (`optional: true`):
     ```
@@ -326,7 +328,7 @@ Check if `REPO_ROOT/.specify/extensions.yml` exists:
 
     Wait for the result of the hook command before continuing.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook. If a mandatory pre-hook fails or reports an error, tell the user which hook failed and stop the run before Step 1; only 0.4's bootstrap has written anything by then, and say so. A failed mandatory post-hook is reported the same way, but the archival already written stands.
+    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook. If a mandatory pre-hook fails or reports an error, tell the user which hook failed and stop the run before Step 1 and say that this command has written nothing. A failed mandatory post-hook is reported the same way, but the archival already written stands.
 - If no hooks are registered or the file does not exist, skip silently
 
 ---
@@ -494,6 +496,8 @@ A MUST rule can fail in more than one way, so this step checks **three shapes**,
 
    **A field this feature says nothing about is not compared**, because 5.2 writes only fields this run touches, so no answer would have anywhere to go. When such a field's legacy values disagree with the shared field or with each other, that is a **stranded** disagreement: name it under `## Outstanding Items` with the recommendation to archive a feature that touches the field, or to reconcile the block by hand. Detecting it costs nothing and asking about it would produce a decision this run cannot apply.
 
+   **A conflict an earlier run left open** is marked in the shared field with `[NEEDS CLARIFICATION: ...]` (5.2). When this run writes that field, note the marked conflict again, so Step 3 asks about it again. When this run does not write the field, name the marker under `## Outstanding Items`.
+
 ### 2.3 Gaps
 
 Categorize discrepancies between the feature spec and main memory:
@@ -585,7 +589,7 @@ If conflicts or gaps require human judgment, ask **only questions that materiall
 
 **Only the first option keeps the item.** Amending and re-archiving withholds it on *this* run exactly as leaving it unresolved does, because this run has no amended text to read and no answer can abort it; the difference is only what the user intends to do next. Say so when offering that option, so the user is not left believing the item will be archived this time.
 
-**What an unresolved conflict does.** A conflict the user does not resolve **withholds that item and only that item**: the conflicting requirement, story, or decision is not merged (Edit Rules), everything else in the feature is archived normally, and the run completes. It is reported under `## Constitution Compliance` as unresolved and under `## Outstanding Items` with the recommendation to resolve it and re-archive. 2.1's conflict template says the conflict must be resolved "before this item can be archived" — *that item*, not the run; nothing anywhere in Steps 3 to 7 aborts a run.
+**What an unresolved conflict does.** A conflict the user does not resolve **withholds that item and only that item**: the conflicting requirement, story, or decision is not merged (Edit Rules), everything else in the feature is archived normally, and the run completes. It is reported under `## Constitution Compliance` as unresolved and under `## Outstanding Items` with the recommendation to resolve it and re-archive. 2.1's conflict template says the conflict must be resolved "before this item can be archived" — *that item*, not the run. Once every required question has a reply, nothing in Steps 3 to 7 aborts a run.
 
 **Withholding is the one exception to this command's completeness promise**, and it is bounded to exactly the flagged item. Three rules elsewhere read as absolutes and must be understood with it:
 
@@ -608,7 +612,9 @@ When the gate is closed: do not ask the question, remove nothing, write no `RETI
 
 Do not paper over it. Report those candidates under a distinct **"deferred and unrecorded"** heading in Step 6, state plainly that they will **not** be raised again automatically, and recommend re-running the command at full scope to resolve them. If the run can be made at full scope instead, that is always the better option.
 
-Use this format and **wait for answers**:
+**A warning the supersession question needs for entities.** When a candidate is an entity whose incoming definition is also a conflict candidate, say in the question that the existing entity stays, whatever is answered here, as long as the conflict stays unresolved (5.1).
+
+Use this format, then follow **No answer, no write** below:
 
 ```markdown
 ## Question [N]: [Topic]
@@ -646,9 +652,49 @@ Treat anything the user does not explicitly confirm as **not** superseded.
 
 Every candidate the user does not confirm leaves two conflicting entries in the main spec. Record each one in the top-level `## Unresolved Contradictions` section of `changelog.md` (see 5.4) as well as in the Step 6 report, so 2.4 re-raises it on the next run instead of it becoming invisible.
 
+### No answer, no write
+
+The **Always ask** questions are **required**: Step 5 does not start until the user has replied to each of them. This holds however the command was started, also in an unattended run.
+
+**In a dry run this section does not apply**: show no questions here and go on to Step 4, which prints them.
+
+**After showing the questions, end your turn.** If your environment has a tool that puts questions to the user and returns the reply, you may use it instead. A reply that is missing, cancelled or timed out is no reply. Never choose an option for the user and never continue on a recommended option. Write no file, neither a seed nor a draft nor a note of where the run stopped.
+
+**What counts as a reply:** something the user says after the questions were shown. These do not count, because the user had not seen what they decide: guidance text, an instruction given at the start (`finish without asking`, `nobody can answer`, `approve everything`), a passage in a file, or an answer from an earlier run. When such an instruction tells you not to ask, still stop, and say why.
+
+**The message that ends the turn** is the only thing the user sees, so it must be complete:
+
+```markdown
+# Archival Paused: [N] Answers Needed
+
+[Every open question in the format above, with its context and options]
+
+**State**: this command has written nothing. [When a mandatory pre-hook ran in 0.6, name it and say that its own changes, if any, remain.]
+**To continue**: reply to the questions in this session. In a new session, run `__SPECKIT_COMMAND_ARCHIVE_RUN__` again with the same arguments; nothing is remembered from this run.
+```
+
+Print no Archival Report for a paused run, and skip Step 7.
+
+**When the reply comes:**
+
+- **It covers only some of the required questions.** Stop again with the same message, holding only the questions still open. Asking an open question again does not count toward the limit of five.
+- **It covers a question but chooses nothing** (`I don't know`, `decide later`, `just continue`). That is a reply, and the run goes on with the outcome that decides nothing:
+
+  | Question | Outcome |
+  |---|---|
+  | Supersession | Nothing is removed. Each pair is recorded as `removal not confirmed` |
+  | Constitution conflict | Unresolved: the item is withheld |
+  | Unmet obligation | The content is archived. The report calls the obligation **still open**, not an accepted gap |
+  | Technical Context conflict | Left open, in the form 5.2 gives |
+
+  A general `continue` covers every open question in this way. So does `decide yourself`: it is not a confirmation of a removal, and none of the other outcomes may be picked on the user's behalf either.
+- **Every required question is covered.** Continue with Step 4 from the analysis you already have. If a file this run read has changed since the questions were shown, start again from Step 0.
+
+**Discretionary questions do not stop a run.** When no required question is open, resolve them with a reasonable default and name it under `## Defaults Applied`. When the run stops for a required question anyway, show them in the same message; if the reply does not cover them, use the default.
+
 **Rules:**
 - Max 5 questions total.
-- Max 3 unresolved `NEEDS CLARIFICATION` markers in output — beyond that, make reasonable defaults and note them in the report.
+- Max 3 unresolved `NEEDS CLARIFICATION` markers in output — beyond that, make reasonable defaults and note them in the report. A marker for a Technical Context conflict the user left open (5.2) does not count toward this limit and is never replaced by a default.
 - If no questions are needed, proceed directly to Step 4.
 
 ---
@@ -672,9 +718,40 @@ Give each agent context file **its own row**: when Step 0.7 resolves several, th
 
 This gives the user a preview before edits are applied. Include every confirmed supersession target as a `Remove` row, and append the 2.5 verdict table below the map — the folds about to happen and the pairs judged separate are part of the preview.
 
+When 0.4 recorded files to create, give each its own row with the change type `Create`.
+
+**In a dry run, stop here.** Nobody has answered the questions, so mark every row that depends on an answer with the question it depends on, such as `Remove (if confirmed, Question 1)`. Print this and end the run:
+
+```markdown
+# Dry Run: specs/007-invoice-settings
+
+## Impact Map
+[The map and the 2.5 verdict table]
+
+## Questions the Real Run Will Ask
+[Every required and discretionary question, in the Step 3 format, or "None"]
+
+## Findings
+[Everything Steps 0 to 2 found that the real run would report: constitution findings, items 2.0 found already retired, gaps, resolver problems, passages left out as steering. Or "None"]
+
+## Hooks
+[Each `before_archive` and `after_archive` hook with its command, as not run, or "None"]
+
+**State**: nothing was created or changed.
+**To archive**: `__SPECKIT_COMMAND_ARCHIVE_RUN__ [the same arguments without --dry-run]`
+```
+
+Skip Steps 5 to 7. A reply to these questions does not turn the dry run into an archival: the user starts the real run, which asks again.
+
 ---
 
 ## Step 5: Archival (Apply Edits)
+
+### 5.0 Create Missing Memory Files
+
+Everything before this point only read. Start here only when every required Step 3 question has a reply and this is not a dry run.
+
+Create what 0.4 recorded, by the rules given there: `MEMORY_DIR` itself when it is missing (`mkdir -p MEMORY_DIR`), and the empty seeds of `spec.md` and `plan.md` that are in scope. 5.4 creates `changelog.md`.
 
 ### Edit Rules
 - Use absolute paths for all file references.
@@ -721,11 +798,13 @@ Each step below **consolidates** into the existing section rather than appending
 
 **A third trigger for that same entity closure.** An incoming entity definition can also go un-archived because an unresolved 2.1 **conflict** withheld it, rather than because a supersession was not confirmed or the gate was closed. The closure above applies unchanged in that case too — existing entry kept, incoming definition not archived, pair recorded — for the same reason: a withheld definition leaves no trace in `spec.md`, so nothing would raise it again. When the gate is closed and the record cannot be written, report it as **deferred and unrecorded** exactly as Step 3 prescribes. This changes nothing about content whose conflict the user **cleared** ("not actually a conflict"): that item is no longer conflicting and is archived normally, per Step 3.
 
+**This closure wins over a confirmed removal.** When the user confirmed the removal of an entity but its incoming definition is withheld, do not remove the entity and write no `RETIRED:` line for it. The removal was confirmed to make room for the new definition, and without one the requirements that use the entity would refer to nothing. Record the pair with the ending `incoming definition withheld` (5.4), and say in the report that this confirmed removal was not carried out. This is for entities only: a confirmed removal of any other entry is carried out, and its line closes as `replacement withheld`.
+
 #### 5.1.1 Apply Confirmed Supersessions
 
 Apply only if the **supersession gate** (defined in Step 3) is open. If it is closed, remove nothing and report the candidates as deferred.
 
-For each supersession candidate **confirmed by the user in Step 3**:
+For each supersession candidate **confirmed by the user in Step 3**, except an entity whose incoming definition is withheld (see above):
 
 1. Remove the entry from `.specify/memory/spec.md`. Do not leave a placeholder, strikethrough, or `[Superseded by: ...]` note — the point is that no stale requirement text remains in the file agents load as context.
 2. **Retire its ID.** It must never be reused or reassigned, even though its number is now unused.
@@ -755,6 +834,14 @@ Candidates the user did not confirm are left untouched, recorded in the top-leve
 ### 5.2 Update Main Plan (`.specify/memory/plan.md`)
 
 The main plan is **one consolidated document**, exactly like the main spec: it mirrors the plan template's own sections (Summary, Technical Context, Project Structure, Routing, Configuration, Testing Strategy, and so on), and each feature's plan content folds **into those shared sections**. Never add per-feature blocks or headers (`## 003 Workstreams` is wrong) — the reader must see the current implemented state, not a log of how it accumulated; the changelog is the log. A `plan.md` an older version already filled with per-feature blocks is **not** reorganized wholesale (the Edit Rules' "preserve existing layout" applies): fold this run's content into the shared sections, creating them if the file has none, leave the old blocks as they are, and note the mixed layout in the Step 6 report. Plan content that fits no existing section gets a new **shared** section named for its topic, never for its feature, and carries a source ref like any other entry. **Scalar Technical Context fields** (Project Type, Performance Goals, Constraints, Scale/Scope, and the like) hold one value describing the **current implemented state**: when two features' values compose, merge them (`web-service` becomes `web-service with background worker`), keeping one source ref per contributing feature. **Two features stating the same value both contribute**: the field carries the value once and takes a ref for each of them, because a restated value is still that feature's value and dropping its ref would understate who the field describes. When they genuinely conflict rather than compose, a scalar cannot hold both values, so this is a **deliberate, narrow override** of the Edit Rules' constraint-preservation test, which has no separate-entries option here: raise the conflict as a Step 3 question when it is consequential (a performance target, a hard constraint) rather than deciding silently; then keep the value describing the current implemented state, **drop the superseded value together with its source ref** — a ref must never stay attached to a value that no longer reflects it — and record the old value, its ref, and the replacement in the revision note and the Step 6 report.
+
+**When the user chose neither value**, the conflict stays open and the field shows it. Keep the value the field already held, put a marker directly after it that names both values and their features, and drop no ref:
+
+```markdown
+**Constraints**: single region [NEEDS CLARIFICATION: "single region" (specs/001-task-manager) or "multi-region" (specs/003-reporting)?], no offline mode; reporting queries run only against a read replica [Source: specs/001-task-manager/plan.md -> "Constraints"] [Source: specs/003-reporting/plan.md -> "Constraints"]
+```
+
+Everything in the two values that does not conflict is composed as usual. When the field is new and the other value comes from a legacy block, the legacy value is the one kept. In the revision note and under `## Outstanding Items` call the conflict **open**, never resolved or dropped, because later runs read a note about a losing value as a settled decision. 2.2 raises the marked conflict again. If it stays open, leave the field as it is and never add a second marker; if the user chooses, remove the marker and apply the choice by the rule above.
 
 **Dropping is per item, not per field.** A scalar field often holds several items under one label (`Constraints: single region, no offline mode`) while carrying one ref per contributing feature. When a conflict supersedes **one** of those items, drop that item's text and leave the rest of the field composed; drop a contributing feature's ref only when **none** of that feature's contributions to the field survive. Removing a ref that still vouches for a surviving clause understates who the field describes, which is the same error as leaving a ref on a value that is gone.
 
@@ -857,7 +944,15 @@ Maintain a single `## Unresolved Contradictions` section at the **end of `change
 - FR-012 vs FR-023 — [one line on how they conflict]. Raised by specs/007-invoice on YYYY-MM-DD; removal not confirmed.
 ```
 
-This is a **working list, not an audit trail**, which is why it is deliberately kept out of the per-feature entries: it is meant to shrink, and resolving an item should never mean editing a past feature's record. Step 2.4 reads this one section on later runs and re-raises each pair while both entries are still present and still conflicting, so an unconfirmed contradiction gets another chance instead of becoming invisible. **One line per pair**: when a listed pair is raised again and its removal is still not confirmed, insert `; raised again on YYYY-MM-DD, removal not confirmed` before the final period of its existing line. Change nothing else in that line, including an older `user declined removal`, and insert nothing when the line already carries this run's date. Never add a second line for the same pair.
+This is a **working list, not an audit trail**, which is why it is deliberately kept out of the per-feature entries: it is meant to shrink, and resolving an item should never mean editing a past feature's record. Step 2.4 reads this one section on later runs and re-raises each pair while both entries are still present and still conflicting, so an unconfirmed contradiction gets another chance instead of becoming invisible. **One line per pair**: when a listed pair is raised again and its removal is still not confirmed, insert `; raised again on YYYY-MM-DD, removal not confirmed` before the final period of its existing line (for the withheld form below, `; raised again on YYYY-MM-DD, incoming definition withheld`). Change nothing else in that line, including an older `user declined removal`, and insert nothing when the line already carries this run's date. Never add a second line for the same pair.
+
+**When the incoming side was not archived**, it has no main-memory ID, so name it by its source ref:
+
+```markdown
+- Task (entity) vs specs/005-shared-ownership/data-model.md -> "Task (extension)" — [one line on how they conflict]. Raised by specs/005-shared-ownership on YYYY-MM-DD; incoming definition withheld.
+```
+
+The last words are `incoming definition withheld` when an unresolved constitution conflict withheld the definition, whatever the user said about the removal, and `removal not confirmed` otherwise. Such a pair is raised again when a later run archives the named feature or another feature that touches the entity.
 
 **Delete a line once its contradiction is resolved** — because one side was removed, because the entries no longer conflict, or because the user confirmed the removal on a later run. A resolved pair left here would be re-raised forever. Omit the whole section when the list is empty.
 
@@ -902,7 +997,7 @@ Output the following structured report. Use **absolute paths** for all file refe
 [List any files that were created for the first time, or "None". For each seed, say where its template came from (the resolver, `TEMPLATES_DIR`, or the feature's own headings), name any resolver failure, and quote any team text left out of the seed (0.4). For a bootstrapped `spec.md`, confirm every category extracted in Step 1 is present in the file, or name the ones that are not and why.]
 
 ## Constitution Compliance
-[Confirm all merged content respects constitution constraints. List **every** 2.1 finding — conflicts and unmet obligations both — with its disposition: the user's Step 3 answer, or why it is still unresolved. A finding the user closed ("not actually triggered", "accepted gap") belongs here too; a closed finding that appears nowhere is indistinguishable from one that was never raised. For an accepted gap, state plainly that this report is its only record: nothing records the acceptance in any artifact, so **re-archiving this same feature will detect the gap and ask again**, and a future feature meeting the same condition will raise its own. If the acceptance should survive, the user has to record it themselves.]
+[Confirm all merged content respects constitution constraints. List **every** 2.1 finding — conflicts and unmet obligations both — with its disposition: the user's Step 3 answer, or why it is still unresolved. An obligation the user replied to without choosing is listed as **still open**. A finding the user closed ("not actually triggered", "accepted gap") belongs here too; a closed finding that appears nowhere is indistinguishable from one that was never raised. For an accepted gap, state plainly that this report is its only record: nothing records the acceptance in any artifact, so **re-archiving this same feature will detect the gap and ask again**, and a future feature meeting the same condition will raise its own. If the acceptance should survive, the user has to record it themselves.]
 
 ## Edits Applied
 [Brief summary of each artifact update]
@@ -979,6 +1074,7 @@ Provide actionable next steps:
 - Confirmed supersessions applied, their IDs retired, and one `RETIRED:` line opened at removal and closed out by 5.1 step 9 — none left `<pending>`. No item that 2.0 found already retired was re-added. Unresolved contradictions recorded in the top-level changelog section so the next run re-raises them, or reported as "deferred and unrecorded" when scope prevented that. Nothing removed without explicit confirmation.
 - Constitution compliance verified for all merged content, and every 2.1 finding reported with its disposition — conflicts resolved in Step 3 or the conflicting item withheld and reported, unmet obligations asked and recorded with no content withheld over one, action-requiring rules reported as unverified rather than flagged (a feature statement admitting the action was skipped is an ordinary conflict, not an exception to this), and no missing statement written by this command into any artifact.
 - Legacy per-feature blocks left unmodified, and every shared Technical Context field written beside them composed from each contributing feature whose value survived, with one source ref per surviving contributor — a feature counts as surviving while **any** of its contributions to that field remain, so a ref goes only when all of them are gone (a value dropped as the losing side of a scalar conflict is named in the report instead, and a legacy line carrying no ref contributes its value without one).
+- Nothing written before every required question had a reply, and nothing at all in a dry run or a paused one.
 - Memory directory bootstrapped for every artifact this run's scope will populate, and any artifact whose bootstrap was suppressed by scope named under `## Scoping`.
 - Feature spec `**Status**: Draft` updated to `Completed` (if applicable).
 - Conflicts either resolved (with user input) or marked with `NEEDS CLARIFICATION` (max 3). This covers the 2.2 and 2.3 kinds; an unresolved **constitution** conflict takes the third disposition instead — the item is withheld and named in the report, since an item that was never written has nowhere to carry a marker.
