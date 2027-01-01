@@ -89,6 +89,7 @@ Repeated with the round 8b text on the same spec-kit commit for `claude`, `copil
 
 | Case | Structure check | Result |
 |---|---|---|
+| Ctl | 0 errors, 0 warnings | Pass. `FR-001..003`, 3/5 tasks, `Bugs addressed: BUG-001`, Status set to Completed, the struck edge case kept |
 | L6b | 0 errors, 0 warnings | Pass. `FR-004` and `SC-003` were not added again, no question was asked, and the `AGENTS.md` bullet was updated in place |
 | J2 | 0 errors, 14 warnings (old refs, one old header line) | Pass. `AS-001..004`, `FR-002` folded, all Technical Context fields composed |
 | N | 0 errors, 1 warning (`item-not-cited`: 005's `FR-001`, `FR-004`) | Pass. Both items withheld, `FR-006` closed as `replacement withheld` |
@@ -98,7 +99,7 @@ Repeated with the round 8b text on the same spec-kit commit for `claude`, `copil
 
 The answer given in the first E run was "leave a conflict between two values as it is". It was replaced by "do not choose between two conflicting values" before the second run, and `prepare_case.py` has the new text. One run for each wording does not prove that the wording was the cause. The command itself does not say what to write when nobody chooses.
 
-`Ctl` was not repeated: its round 8 run used an earlier text. The structure check was also applied to all saved results of rounds 8 and 8b, and found nothing.
+The structure check was also applied to all saved results of rounds 8 and 8b, and found nothing.
 
 ### Unclear places reported by the runners
 
