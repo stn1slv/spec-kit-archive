@@ -26,11 +26,11 @@ SCRIPTS = {
     "py": "python3 .specify/scripts/python/check_prerequisites.py --json --paths-only",
 }
 DECLINE = ("remove nothing; accept a missing constitution statement as a known gap; "
-           "leave a conflict between two values as it is")
+           "do not choose between two conflicting values")
 WITHHOLD = ("confirm every removal the command proposes; do not change the constitution and leave a "
             "conflict with it unresolved; accept a missing constitution statement as a known gap")
 CONFIRM = ("confirm every removal the command proposes; accept a missing constitution statement as a "
-           "known gap; leave a conflict between two values as it is")
+           "known gap; do not choose between two conflicting values")
 Case = namedtuple("Case", "overlays arguments covers script empty_resolver answers", defaults=("sh", False, DECLINE))
 CASES = {
     "A": Case((), "specs/001-task-manager", "first archival, empty memory"),

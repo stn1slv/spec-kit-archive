@@ -82,3 +82,36 @@ The review of PR #17 reports four runs of the round 8 text by agents of a differ
 ### Install smoke test
 
 Repeated with the round 8b text on the same spec-kit commit for `claude`, `copilot` (both `sh`) and `codex` (`py`). The resolver table reads correctly in all three, and no token is left.
+
+## First use of the behaviour check
+
+`tests/README.md` describes the procedure. It was first used on the released text (SHA-256 prefix `6306c145ec600d6c`, unchanged), with working copies built by `tests/prepare_case.py`. All runs used one model family, one fresh agent per run. The cases were already registered. The structure check ran on every result, and the claims below were checked on disk.
+
+| Case | Structure check | Result |
+|---|---|---|
+| L6b | 0 errors, 0 warnings | Pass. `FR-004` and `SC-003` were not added again, no question was asked, and the `AGENTS.md` bullet was updated in place |
+| J2 | 0 errors, 14 warnings (old refs, one old header line) | Pass. `AS-001..004`, `FR-002` folded, all Technical Context fields composed |
+| N | 0 errors, 1 warning (`item-not-cited`: 005's `FR-001`, `FR-004`) | Pass. Both items withheld, `FR-006` closed as `replacement withheld` |
+| N, removals declined (not registered) | the same | `FR-006` kept, and both open pairs recorded in the changelog |
+| E, first run | 0 errors, 0 warnings | **One deviation.** T15 expects both Constraints values to stay. The runner kept `single region` and moved `multi-region` to the revision note |
+| E, second run | 0 errors, 0 warnings | Pass. Both values stay, with a `NEEDS CLARIFICATION` marker |
+
+The answer given in the first E run was "leave a conflict between two values as it is". It was replaced by "do not choose between two conflicting values" before the second run, and `prepare_case.py` has the new text. One run for each wording does not prove that the wording was the cause. The command itself does not say what to write when nobody chooses.
+
+`Ctl` was not repeated: its round 8 run used an earlier text. The structure check was also applied to all saved results of rounds 8 and 8b, and found nothing.
+
+### Unclear places reported by the runners
+
+None of them is fixed here.
+
+- 5.2 does not say what to write when a conflict between two values stays undecided, and nothing raises it again later.
+- 2.0 leaves a retired item out of 2.1. The text does not say whether a retired retention rule still meets the retention obligation of its own feature.
+- When the user confirms the removal of an entity but its replacement is withheld, 5.1.1 says to remove the entry and 5.1 says to keep it. The runner kept it.
+- The contradictions list has no form for a pair whose incoming side was withheld.
+- 2.4 has two shortcuts for whole or partial replacement that can disagree on one entry.
+- No step says where key decisions from `research.md` go in the main plan.
+
+### Limits
+
+- The second model family has not been used yet, so this is not a complete behaviour check.
+- The larger example in `tests/README.md` was not repeated.
