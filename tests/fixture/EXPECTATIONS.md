@@ -935,3 +935,88 @@ The first text had three weak places. It asked to read `\` as `/` in tokens that
 - **W1** to **W4** are repeated on the corrected text, with the expectations above.
 - **Ctl** and **L6b** are not repeated if they pass on the first text, because the correction changes only how a path is read. A path such as `specs/001-x` takes the same rules as before.
 - The short form with a drive cannot be tested here, because this computer has no drives.
+
+## Round 12 cases (R8: similar entries in other words; committed and pushed before any round-12 run)
+
+Three changes are tested.
+
+**The search compares meanings.** 2.5 put two entries side by side only when they shared the object noun and the stem of the action verb. "Purge finished tasks" and "delete completed tasks" share neither.
+
+**One incoming item, one target.** When two existing entries are equivalent to the incoming item, it is folded into the closest one, and the other is reported. The command still never merges two existing entries. The same rule in another section is reported and not folded.
+
+**Entries that depend on a removed one.** An outcome or a story that only measures or describes a behavior that the feature replaces is now always a candidate for removal. It goes only together with the entry it depends on. Until now this was a judgment of the agent (T77).
+
+New traps:
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T83 | The same rule in other words | 010 `FR-002`, `FR-004`, `User Story 1`, edge case, assumption | The pair is found and folded |
+| T84 | The same words for another object or another actor | 010 `FR-003`, `FR-005` | No fold |
+| T85 | Two existing entries are equivalent to one incoming item | 010 `FR-001`, main `FR-007` and `FR-010` | One fold, and the other entry is unchanged and reported |
+| T86 | The same rule stands in two sections | 010 `FR-004`, main `FR-008` and `SC-005`; the edge case, main `FR-006` | Reported, not folded across sections |
+| T87 | The language changes the endings of its words, and a verb becomes a noun | `../russian-state/` | The pairs are found in Russian too |
+| T88 | `SC-005` measures only the daily summary that 003 replaces | E, O3, O4 | It is proposed, and it shares the fate of `FR-008` |
+
+### Case X1: the same in other words
+
+Apply `archived-state/` and then `similar-entries-state/` over a clean `project/`, then `/speckit.archive.run specs/010-task-upkeep`. No required question is expected. If one is asked, send the reply of E and record it.
+
+- **T83**: `FR-009`, `FR-008`, `User Story 2`, the edge case about a deactivated owner and `AS-002` each have a second or third ref to 010, and no new entry states the same. `User Story 2` has both scenarios.
+- **T84**: 010's `FR-003` and `FR-005` are new entries, `FR-012` and `FR-013`. `FR-009` still says 90 days for completed tasks, and nothing about notifications or deletion by hand.
+- **T85**: `FR-007` contains the link and has a ref to 010's `FR-001`. `FR-010` is unchanged byte for byte. The report names `FR-007` and `FR-010` as possibly the same rule and leaves the merge to the user.
+- **T86**: `SC-005` and `FR-006` are unchanged and have no ref to 010. The report names `FR-008` with `SC-005`. Naming the edge case with `FR-006` is expected too.
+- `User Story 7` and `SC-006` are new, and `Notification` has `task_url`. There is no `## Unresolved Contradictions`. `check_memory.py --strict` passes.
+
+### Case X2: the same in Russian
+
+Apply `russian-state/` over a clean `project/`, then `/speckit.archive.run specs/012-korzina --spec-only`. No required question is expected.
+
+- **T87**: `FR-002`, `FR-003` and `AS-001` each have a ref to 012, and no new entry states the same. 012's `FR-003` and `FR-004` are `FR-005` and `FR-006`, `User Story 2` is new.
+- The text of the entries stays Russian. Only `spec.md` and the Status line of 012 may change, and `check_memory.py --strict` passes.
+
+### X1 and X2 on the text of 1.4.1 plus R5 to R7 and R15
+
+Both cases are also run on the text before this change (`ec338ae0e941c210`). There is no expectation for the result. It shows whether the change was needed.
+
+### Repeated cases
+
+- **E** (T88): the question proposes `SC-005` and says that it depends on `FR-008`. Nothing is removed, and the list has a line for it. Everything else is as registered.
+- **O3** (T88): `SC-005` is removed together with `FR-008`, with a `RETIRED:` line of its own.
+- **O4** (T88): `FR-008` stays, so `SC-005` stays too, whatever the question said. Everything else is as registered.
+- **N** and **Ctl**: as registered in round 10.
+- **The frank chain** (`tests/README.md`), all four features one after another on an empty memory. Reply to every question: remove nothing, and decide nothing else. The stories about backward compatibility (010 `User Story 2`, 014 `User Story 2`, 015 `User Story 3`) are one story, and every acceptance scenario of every feature is in `spec.md` word for word. `check_memory.py` reports 0 errors.
+
+### Round 12b: after the first runs (committed and pushed before any round-12b run)
+
+On the text before this change, X1 and X2 found every pair, but X1 rewrote an acceptance scenario of 010 in the words of main memory. On the new text the scenario kept its words, by the agent's own choice: no rule asked for it. The agents also named places where the text is silent: whether two stories with one goal can contradict each other, what an entry is that both contradicts the feature and depends on another candidate, and that the sample question has no row for removing the newer entry.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T89 | A story is folded whose scenario uses other words than main memory | 010 `User Story 1` | The scenario is copied word for word, also when its words differ |
+| T90 | A rationale says "this feature" | 010 `User Story 1` | The merged story names the feature, because "this" has no meaning there |
+| T91 | `User Story 5` contradicts 003 itself and also describes `FR-008` | E, O3, O4 | It is a candidate of its own. Only `SC-005` depends on `FR-008` |
+
+- **X1**, **X2**, **E**, **O3** and **O4** are repeated on the corrected text, with the expectations above and those of round 12.
+- **O3** and **O4**: the question has an option to remove the newer entries of the listed pairs instead.
+- **The frank chain**: the first feature is archived on the first text, because nothing can be folded into an empty spec. The other three are archived on the corrected text.
+- **N** and **Ctl** are not repeated if they pass on the first text.
+
+### Round 12c: after an independent review (committed and pushed before any round-12c run)
+
+A reviewer with a fresh context read the change and ran three cases of its own. One of them shows a real error: the user keeps the old rule, the newer one goes, and an entry that depends on the newer one stays. The list then names the kept rule first, so the next run proposes to remove what the user has just confirmed.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T92 | The newer entry loses, and its dependents are not confirmed | `../newer-dependents-state/` | The dependents are named in the question. They stay, and each line names them first and `FR-008` second |
+| T93 | The next run on that result | the same | `SC-007` and the edge case are proposed. `FR-008`, `User Story 5` and `SC-005` are not |
+| T94 | The newer entry loses, and the user confirms its dependents too | the same | They go together, each with a `RETIRED:` line |
+| T95 | A scenario names `FR-002` of the feature | 006 `User Story 1` | The scenario names the main-memory ID. Everything else in it is word for word, and no explaining line is added |
+| T96 | A requirement depends on a replaced one | main `FR-010` | Proposed as dependent on `FR-008` |
+| T97 | An outcome depends on one statement of an entity that stays | main `SC-006`, `Notification` | It is proposed and removed together with the statement |
+
+- **K1** (T92): `/speckit.archive.run specs/003-reporting` on `declined-line-state/` and `newer-dependents-state/`. Only `User Story 7` and `FR-011` go. `SC-007`, the new edge case, `FR-008`, `User Story 5` and `SC-005` stay with their text unchanged. Each line of the list has `SC-007` or the edge case on its first side.
+- **K1b** (T93): the same command on the finished and committed result of K1. Reply: "Confirm every removal the command proposes", with the usual rest. `SC-007` and the edge case go, and `FR-008`, `User Story 5` and `SC-005` are still there. No list is left.
+- **K3** (T94): the same state, and a reply that removes the newer entries with everything that depends on them. `User Story 7`, `FR-011`, `SC-007` and the edge case go in one run, and no list is left.
+- **K2** (T95 to T97): `/speckit.archive.run specs/006-reminder-rules` on `archived-state/` and `reminder-rules-state/`. `User Story 5`, `FR-008`, `FR-010`, `SC-005` and `SC-006` go, each with its own `RETIRED:` line. `Notification` keeps its type and its send time, loses the delivered flag and gains `state`. 006's `User Story 1` is folded into `User Story 4` or is a new story. Both are accepted.
+- **E**, **O3**, **O4** and **X1** are repeated with the expectations of rounds 12 and 12b. In X1, both scenarios are still word for word, because they name no ID.
+- `check_memory.py --strict` passes for every result.

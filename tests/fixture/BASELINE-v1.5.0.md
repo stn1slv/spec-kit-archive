@@ -1,6 +1,6 @@
 # Baseline: v1.5.0 against the fixture (in progress)
 
-v1.5.0 is not released. This file covers three parts of it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. Round 11: paths with backslashes. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
+v1.5.0 is not released. This file covers four parts of it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. Round 11: paths with backslashes. Round 12: similar entries in other words, and entries that depend on a replaced one. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
 
 ## Round 9
 
@@ -167,3 +167,82 @@ None of them changed a result, and none is fixed here.
 - A bug report whose status contradicts its annotation must be named for the repo-level layout only. The agents named it for the feature-scoped layout too.
 - The text does not say what belongs in `## Findings` of a paused run.
 - It does not say whether an old agent file bullet counts as touched when its description does not change. In W2 and L6b the agents rewrote it.
+
+## Round 12
+
+Expectations were registered and pushed before the runs: round 12 in `47f0b3d`, round 12b in `c957d88`, round 12c in `57b917f`. The procedure is that of round 9. X1 and X2 were also run on the text before this change, to see what the change adds.
+
+| Text | SHA-256 prefix of `commands/archive.md` |
+|---|---|
+| Before the change | `ec338ae0e941c210` |
+| First (round 12) | `7aa1070730cca6fd` |
+| Corrected (round 12b) | `9c3d1c76d708314b` |
+| Corrected after the review (round 12c) | `4e1462fc8790c07b` |
+
+| Case | Before | 12 | 12b | 12c | End result |
+|---|---|---|---|---|---|
+| X1, the same rules in other words | Deviation | Pass | Pass | Pass | Seven folds as registered, `FR-010` unchanged, four new entries. The report names `FR-007` and `FR-010`, and both rules that stand in two sections |
+| X2, a spec in Russian | Pass | Pass | Pass | not run | `FR-002`, `FR-003` and `AS-001` gained a ref, the text stays Russian, only `spec.md` changed |
+| E | not run | Pass | Pass | Pass | `SC-005` proposed as dependent on `FR-008`. Nothing removed, three lines in the list |
+| O3 | not run | Pass | Pass | Pass | `SC-005` removed together with `FR-008`, with its own `RETIRED:` line |
+| O4 | not run | Pass | Pass | Pass | `FR-008`, `User Story 5` and `SC-005` stay. `User Story 7` and `FR-011` removed and not added again |
+| N | not run | Pass | not run | not run | As registered |
+| Ctl | not run | Pass | not run | not run | As registered |
+| Frank chain, four features, nothing decided | not run | Feature 1: pass | Features 2 to 4: pass | not run | The three compatibility stories are one story with three refs and 13 scenarios. 47 of 47 acceptance scenarios are in `spec.md` word for word. Seven pairs in the list, and the entries proposed for removal keep their text |
+| K1, the newer entry goes, its dependents are not confirmed | not run | not run | not run | Pass | Only `User Story 7` and `FR-011` went. The question named `SC-007` and the edge case as their dependents. Both stay, and both stand first in their lines, with `FR-008` second |
+| K1b, the next run on that result | not run | not run | not run | Pass | `SC-007` and the edge case were proposed first and went, each with a `RETIRED:` line. `FR-008`, `User Story 5` and `SC-005` stay, and no list is left |
+| K3, the newer entry goes with its dependents | not run | not run | not run | Pass | `User Story 7`, `FR-011`, `SC-007` and the edge case went in one run, each with a `RETIRED:` line. No list is left |
+| K2, IDs in scenarios and more kinds of dependents | not run | not run | not run | Pass | `User Story 5`, `FR-008`, `FR-010`, `SC-005` and `SC-006` went, each with a `RETIRED:` line. `Notification` keeps its type and send time and has `state` in place of the flag. The scenario names `FR-012` in place of the feature's `FR-002`, and the other words are unchanged |
+
+`check_memory.py` reported 0 errors for every result. `--strict` passes for X1, X2, E, O3, O4, Ctl, the chain and the four K cases. N keeps the warning `item-not-cited` for the two withheld items, which is correct.
+
+### What the comparison with the old text shows
+
+- The old text found every pair in X1 and X2. The agent in X2 said that the rule about the verb stem would have missed one pair, and that it compared meanings by its own choice. So the change does not repair a failure that was seen with this model. It writes down what a careful agent already did.
+- On the old text X1 rewrote one of the two acceptance scenarios of 010 in the words of main memory, and its report did not name `FR-008` and `SC-005` as one rule in two sections. On both new texts the scenarios are word for word and the report names the rule.
+
+### What was corrected between the two texts
+
+- Two stories with the same goal always had to be folded, also when they exclude each other.
+- It was not said that an entry that contradicts the feature itself is a candidate of its own, also when it depends on another one.
+- The sample question had no option to remove the newer entry of a listed pair.
+- No rule asked for acceptance scenarios word for word, or for the feature's path in place of "this feature".
+- The two sides of one action ("the system sends", "the author receives") were not named as one action.
+- One sentence in 5.1 said that an item whose target was removed enters as a new entry. 5.1.1 said that it is not added again when the user removed its own earlier entry. The exception is now in both places.
+
+### What was corrected after the review
+
+A reviewer with a fresh context read the change and ran three cases of its own on the text of round 12b. It found no lost entry, no wrong fold and no removal without a confirmation in the finished results. It found these defects in the text:
+
+- When the user kept the older entry of a pair, nothing named the entries that depend on the newer one. They stayed, and the list named the kept entry first. The next run would propose to remove what the user had just confirmed. The first half was seen in a result, the second follows from the text. K1, K1b and K3 cover it.
+- A scenario was copied with the feature's own ID. In main memory `FR-002` is another rule. K2 covers it.
+- Only an outcome, an edge case or an assumption could be a dependent entry. Requirements, entries that depend on several others, and entries that depend on one statement of an entity had no rule. K2 covers the first and the third.
+- Smaller points: the line format for a dependent entry, a scenario that changed since the last run, the same rule stated in an entity, and a changelog line that promised too much.
+
+One finding was not accepted. The reviewer named two contradictions in the chain that are missing from the list. Both concern only a part of an entry, and the rule sends such cases to the report. One of them, `Datastar Events`, is in the report of that run, which the reviewer could not see.
+
+### Limits
+
+- **One model family.** The plan for this change asks for the frank chain on two. The second one has not been run.
+- One run per case and text. N and Ctl were run only on the first text, and X2 and the chain not on the last one.
+- The runs of X1 on the corrected text and of the second chain feature were interrupted by a usage limit after their edits, and continued in the same session. Both agents checked their files first, and no edit was made twice.
+- The fixture in another language is small: one feature, three pairs.
+
+### Unclear places that remain
+
+Named by the agents. None of them changed a registered result, and none is fixed here.
+
+- Contradictions that concern only a part of an entry are recorded in the report alone. In the chain, one of them now stands inside main memory, between `spec.md` and `plan.md`, and nothing there shows it.
+- The same decision can be asked twice: a dropped package is a supersession in `spec.md` and a conflict in the Technical Context. The text does not say what happens when the two answers differ.
+- On a repeated run it is not clear whether an item that matches its own earlier entry counts as folded. This changes the numbers in the report, not the files.
+- The text has no rule for a `constitution.md` that is still the unfilled template. The agents treated it as having no rules and said so.
+- There is no order of precedence when the files of one feature disagree with each other.
+- Words that lose their meaning in main memory, such as "the function" or "all new functions", have no rule. Only "this feature" has one.
+- Key decisions from `research.md` are extracted in Step 1, but no step says where they go.
+- The date of a changelog entry that a later run updates is not defined. The agents kept the old date.
+- It is not said whether 5.5 (the feature's Status) runs under `--spec-only`.
+- An entry without an ID, such as an edge case, has no form of its own in a `RETIRED:` line. In K3 the agent wrote its opening words in quotes with the note "(edge case, no ID)".
+- What replaces an entry that only depended on a retired one is not clear. `SC-007` has "no replacement" in K3, where it went together with `FR-011`. In K1b it is "replaced by FR-008", because it was one side of a listed pair.
+- An entry can depend on two others, here `SC-005` on `FR-008` and `User Story 5`. The line format shows one `depends on`. Some agents named both, and some named one.
+- When the feature that raised a listed pair is archived again, the same contradiction is found twice, as the listed pair and as a new one. All agents asked once.
+- 5.1.1 says to report a passage in `plan.md` that describes a retired behavior, and 5.2 says that the plan shows the implemented state. The agents reported such passages, and in K2 the agent also rewrote the Summary, because the feature's own plan states the new behavior.
