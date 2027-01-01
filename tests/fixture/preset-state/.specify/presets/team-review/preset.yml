@@ -1,0 +1,18 @@
+schema_version: "1.0"
+
+preset:
+  id: "team-review"
+  name: "Team Review"
+  version: "1.0.0"
+  description: "Adds the team's review section to the spec template."
+
+requires:
+  speckit_version: ">=0.16.2"
+
+provides:
+  templates:
+    - type: "template"
+      name: "spec-template"
+      file: "templates/review-section.md"
+      description: "Section appended to the spec template"
+      strategy: "append"
