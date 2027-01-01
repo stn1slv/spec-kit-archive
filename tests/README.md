@@ -29,7 +29,7 @@ Only the Python standard library is needed, except that behaviour case `S4` need
 | `pending`, `bad-retired-line`, `unknown-replacement` | A `RETIRED:` line is unfinished, or its replacement is neither live nor retired |
 | `resolved-contradiction`, `duplicate-contradiction`, `contradictions-not-last` | The contradictions list holds a resolved pair, a pair twice, or is not the last section |
 
-**Warnings** can be correct, so they fail only with `--strict`. Memory from older versions has `legacy-ref`, `no-source` and `scaffolding`. `old-contradictions-list` is the list that versions before 1.5.0 kept in `changelog.md`. The others are `duplicate-ref`, `dangling-id`, `bad-contradiction-line`, `missing-item` for a quoted phrase or a ref that names neither an ID nor a phrase, and `item-not-cited`.
+**Warnings** can be correct, so they fail only with `--strict`. Memory from older versions has `legacy-ref`, `no-source` and `scaffolding`. `old-contradictions-list` is the list that versions before 1.5.0 kept in `changelog.md`. `backslash-path` is a feature path written as `specs\001-x`, which versions before 1.5.0 could write on Windows. The others are `duplicate-ref`, `dangling-id`, `bad-contradiction-line`, `missing-item` for a quoted phrase or a ref that names neither an ID nor a phrase, and `item-not-cited`.
 
 `item-not-cited` deserves attention: a numbered item of an archived feature is neither cited in `spec.md` nor retired. The item was lost, was withheld because of a constitution conflict, or was added to the feature after archiving.
 

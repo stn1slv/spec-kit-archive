@@ -31,6 +31,7 @@ DEFINITION_RE = re.compile(rf"^\s{{0,3}}[-*]\s+(?:~~)?\*\*({ID})\b")
 STORY_RE = re.compile(rf"^#{{2,5}}\s+({STORY})\b")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 REF_RE = re.compile(r'\[Source:\s*((?:"[^"]*"|[^"\]])*)\]')
+FEATURE_PATH_RE = re.compile(r"(?<!\w)specs(?:[/\\](?=[A-Za-z0-9.])[\w.-]+)+")
 SPEC_LINE_RE = re.compile(r"^\*\*Spec:\*\*\s*(?:\[[^\]]+\]\(([^)]+)\)|`?([^\s`]+))")
 ORIGIN_RE = re.compile(r'\(from\s+((?:"[^"]*"|[^")])*)\)')
 # A side of a contradiction: a quoted ref, a story, a bare ref, or any text up to a separator.
@@ -176,8 +177,16 @@ class Checker:
         self.findings.append(Finding(level, code, file, line, message))
 
     def read(self, name):
+        """Return the text of a memory file, with every feature path written with "/"."""
         path = self.memory / name
-        return path.read_text(encoding="utf-8") if path.is_file() else None
+        if not path.is_file():
+            return None
+        text = path.read_text(encoding="utf-8")
+        for number, line in visible_lines(text):
+            for match in FEATURE_PATH_RE.findall(line):
+                if "\\" in match:
+                    self.add("warning", "backslash-path", name, number, f"{match} is written with a backslash")
+        return FEATURE_PATH_RE.sub(lambda match: match.group(0).replace("\\", "/"), text)
 
     def inside(self, path):
         """Return the normalized path relative to the root, or None when it leads outside."""

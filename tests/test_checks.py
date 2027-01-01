@@ -37,6 +37,10 @@ MUTATIONS = [
     ("archived", SPEC, '-> "Teams are small"]', '-> "Teams are large"]', "warning", "missing-item"),
     ("archived", SPEC, "[Source: specs/002-notifications/spec.md -> FR-004]", "[Source: specs/002-notifications]",
      "warning", "legacy-ref"),
+    ("archived", SPEC, "specs/002-notifications/spec.md -> FR-004]", "specs\\002-notifications\\spec.md -> FR-004]",
+     "warning", "backslash-path"),
+    ("archived", LOG, "**Spec:** " + LINK, "**Spec:** specs\\002-notifications", "warning", "backslash-path"),
+    ("archived", LOG, LINK, "[Notifications](../../specs\\001-task-manager\\spec.md)", "error", "duplicate-feature"),
     ("archived", SPEC, " [Source: specs/002-notifications/spec.md -> FR-004]", "", "warning", "no-source"),
     ("archived", SPEC, " [Source: specs/002-notifications/spec.md -> FR-004]", "", "warning", "item-not-cited"),
     ("archived", SPEC, "[Source: specs/002-notifications/spec.md -> FR-004]",
@@ -235,7 +239,9 @@ class Cases(unittest.TestCase):
                 with self.subTest(name):
                     target = Path(folder) / name
                     prepare_case.prepare(name, target)
-                    self.assertTrue((target / case.arguments.split()[0] / "spec.md").is_file())
+                    feature = case.arguments.split()[0].replace("\\", "/").rstrip("/")
+                    found = [] if ":" in feature else list(target.glob(feature + "*/spec.md"))
+                    self.assertEqual(len(found), 0 if name == "W4" else 1)
                     self.assertTrue((target / prepare_case.SCRIPTS[case.script].split(" --")[0].split()[-1]).is_file())
                     self.assertNotRegex((target / ".cmd/archive.md").read_text(encoding="utf-8"),
                                         r"\{SCRIPT\}|__SPECKIT_COMMAND_")

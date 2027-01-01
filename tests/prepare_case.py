@@ -33,8 +33,8 @@ WITHHOLD = ("Confirm every removal the command proposes; do not change the const
 CONFIRM = ("Confirm every removal the command proposes; accept a missing constitution statement as a "
            "known gap; do not choose between two conflicting values")
 KEEP_SINGLE = "Accept the missing retention rule as a known gap. Keep the single region."
-Case = namedtuple("Case", "overlays arguments covers script empty_resolver replies unattended",
-                  defaults=("sh", False, (DECLINE,), False))
+Case = namedtuple("Case", "overlays arguments covers script empty_resolver replies unattended backslashes",
+                  defaults=("sh", False, (DECLINE,), False, None))
 CASES = {
     "A": Case((), "specs/001-task-manager", "first archival, empty memory"),
     "Ctl": Case((), "specs/004-attachments", "control: bug annotations, no resolver"),
@@ -67,6 +67,13 @@ CASES = {
     "D1": Case(("archived-state", "hook-state"), "specs/003-reporting --dry-run", "dry run with questions and a hook",
                replies=()),
     "D2": Case((), "specs/001-task-manager --spec-only --dry-run", "dry run with a scope, empty memory", replies=()),
+    "W1": Case((), ".\\specs\\004-attachments\\", "a path with backslashes, empty memory"),
+    "W2": Case(("archived-state",), "specs\\001", "a short path with backslashes, and old refs with backslashes",
+               backslashes="specs/001-task-manager"),
+    "W3": Case(("archived-state",), "specs\\001-task-manager thru specs\\003-reporting",
+               "a range written with backslashes", replies=()),
+    "W4": Case(("archived-state",), "C:\\work\\taskapp\\specs\\003-reporting", "a drive path that does not exist here",
+               replies=()),
 }
 
 
@@ -83,11 +90,21 @@ def apply_overlay(name, target):
         shutil.copyfile(source, destination)
 
 
+def write_backslashes(target, feature):
+    """Write the paths of one feature as an older version could write them on Windows."""
+    for file in (target / ".specify" / "memory").glob("*.md"):
+        text = file.read_text(encoding="utf-8")
+        text = re.sub(re.escape(feature) + r"(?:/[\w.-]+)?", lambda path: path.group(0).replace("/", "\\"), text)
+        file.write_text(text, encoding="utf-8")
+
+
 def prepare(name, target, command=COMMAND):
     case, target = CASES[name], Path(target)
     shutil.copytree(FIXTURE / "project", target)
     for overlay in case.overlays:
         apply_overlay(overlay, target)
+    if case.backslashes:
+        write_backslashes(target, case.backslashes)
     if case.empty_resolver:
         resolver = target / ".specify/scripts/bash/resolve-template.sh"
         resolver.write_text('#!/usr/bin/env bash\necho "{}"\n', encoding="utf-8")
@@ -117,7 +134,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.list:
         for name, case in CASES.items():
-            print(f"{name:4} {case.arguments:45} {case.covers}")
+            print(f"{name:4} {case.arguments:50} {case.covers}")
         return 0
     if not args.case or not args.target:
         parser.error("CASE and TARGET are required")
