@@ -93,7 +93,9 @@ MUTATIONS = [
 ]
 STATES = {"archived": ("archived-state",), "declined": ("declined-line-state",),
           "moved": ("declined-line-state",), "legacy": ("legacy-state",),
-          "similar": ("archived-state", "similar-entries-state"), "russian": ("russian-state",)}
+          "similar": ("archived-state", "similar-entries-state"), "russian": ("russian-state",),
+          "newer-dependents": ("declined-line-state", "newer-dependents-state"),
+          "reminder-rules": ("archived-state", "reminder-rules-state")}
 
 
 class Memory(unittest.TestCase):
@@ -120,7 +122,8 @@ class Memory(unittest.TestCase):
 
     def test_saved_states_are_clean(self):
         for name, codes in (("archived", []), ("moved", []), ("declined", ["old-contradictions-list"]),
-                            ("similar", []), ("russian", [])):
+                            ("similar", []), ("russian", []), ("reminder-rules", []),
+                            ("newer-dependents", ["old-contradictions-list"])):
             with self.subTest(name):
                 self.state(name)
                 self.assertEqual([f.code for f in check_memory.check(self.root)], codes)

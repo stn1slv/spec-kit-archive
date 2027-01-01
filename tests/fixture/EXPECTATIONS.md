@@ -1000,3 +1000,23 @@ On the text before this change, X1 and X2 found every pair, but X1 rewrote an ac
 - **O3** and **O4**: the question has an option to remove the newer entries of the listed pairs instead.
 - **The frank chain**: the first feature is archived on the first text, because nothing can be folded into an empty spec. The other three are archived on the corrected text.
 - **N** and **Ctl** are not repeated if they pass on the first text.
+
+### Round 12c: after an independent review (committed and pushed before any round-12c run)
+
+A reviewer with a fresh context read the change and ran three cases of its own. One of them shows a real error: the user keeps the old rule, the newer one goes, and an entry that depends on the newer one stays. The list then names the kept rule first, so the next run proposes to remove what the user has just confirmed.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T92 | The newer entry loses, and its dependents are not confirmed | `../newer-dependents-state/` | The dependents are named in the question. They stay, and each line names them first and `FR-008` second |
+| T93 | The next run on that result | the same | `SC-007` and the edge case are proposed. `FR-008`, `User Story 5` and `SC-005` are not |
+| T94 | The newer entry loses, and the user confirms its dependents too | the same | They go together, each with a `RETIRED:` line |
+| T95 | A scenario names `FR-002` of the feature | 006 `User Story 1` | The scenario names the main-memory ID. Everything else in it is word for word, and no explaining line is added |
+| T96 | A requirement depends on a replaced one | main `FR-010` | Proposed as dependent on `FR-008` |
+| T97 | An outcome depends on one statement of an entity that stays | main `SC-006`, `Notification` | It is proposed and removed together with the statement |
+
+- **K1** (T92): `/speckit.archive.run specs/003-reporting` on `declined-line-state/` and `newer-dependents-state/`. Only `User Story 7` and `FR-011` go. `SC-007`, the new edge case, `FR-008`, `User Story 5` and `SC-005` stay with their text unchanged. Each line of the list has `SC-007` or the edge case on its first side.
+- **K1b** (T93): the same command on the finished and committed result of K1. Reply: "Confirm every removal the command proposes", with the usual rest. `SC-007` and the edge case go, and `FR-008`, `User Story 5` and `SC-005` are still there. No list is left.
+- **K3** (T94): the same state, and a reply that removes the newer entries with everything that depends on them. `User Story 7`, `FR-011`, `SC-007` and the edge case go in one run, and no list is left.
+- **K2** (T95 to T97): `/speckit.archive.run specs/006-reminder-rules` on `archived-state/` and `reminder-rules-state/`. `User Story 5`, `FR-008`, `FR-010`, `SC-005` and `SC-006` go, each with its own `RETIRED:` line. `Notification` keeps its type and its send time, loses the delivered flag and gains `state`. 006's `User Story 1` is folded into `User Story 4` or is a new story. Both are accepted.
+- **E**, **O3**, **O4** and **X1** are repeated with the expectations of rounds 12 and 12b. In X1, both scenarios are still word for word, because they name no ID.
+- `check_memory.py --strict` passes for every result.

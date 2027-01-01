@@ -76,6 +76,17 @@ CASES = {
                replies=()),
     "X1": Case(("archived-state", "similar-entries-state"), "specs/010-task-upkeep", "similar entries in other words"),
     "X2": Case(("russian-state",), "specs/012-korzina --spec-only", "similar entries in Russian"),
+    "K1": Case(("declined-line-state", "newer-dependents-state"), "specs/003-reporting",
+               "the newer entry loses, and its dependents are not confirmed",
+               replies=("Keep the daily summary. Remove only User Story 7 and FR-011, and leave every other entry as it "
+                        "is. Accept a missing constitution statement as a known gap; do not choose between two "
+                        "conflicting values",)),
+    "K2": Case(("archived-state", "reminder-rules-state"), "specs/006-reminder-rules",
+               "dependents of a requirement and of an entity field, an ID in a scenario", replies=(CONFIRM,)),
+    "K3": Case(("declined-line-state", "newer-dependents-state"), "specs/003-reporting",
+               "the newer entry loses together with its dependents",
+               replies=("Keep the daily summary. Remove the newer entries and everything that depends on them. Accept a "
+                        "missing constitution statement as a known gap; do not choose between two conflicting values",)),
 }
 
 
