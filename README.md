@@ -37,14 +37,14 @@ Spec-Kit **0.14.0 or later**. That floor is set by the last core feature this ex
 You can install this extension via the Spec-Kit CLI:
 
 ```bash
-specify extension add archive --from https://github.com/stn1slv/spec-kit-archive/archive/refs/tags/v1.4.1.zip
+specify extension add archive --from https://github.com/stn1slv/spec-kit-archive/archive/refs/tags/v1.5.0.zip
 ```
-*(Note: Replace `v1.4.1` with the latest release version)*
+*(Note: Replace `v1.5.0` with the latest release version)*
 
 To upgrade an existing installation, add `--force`. Without it the CLI refuses to overwrite the installed version:
 
 ```bash
-specify extension add archive --from https://github.com/stn1slv/spec-kit-archive/archive/refs/tags/v1.4.1.zip --force
+specify extension add archive --from https://github.com/stn1slv/spec-kit-archive/archive/refs/tags/v1.5.0.zip --force
 ```
 
 ## Usage
