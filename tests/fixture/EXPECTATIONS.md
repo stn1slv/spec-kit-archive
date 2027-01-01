@@ -841,3 +841,16 @@ The project is the larger example of `tests/README.md` (four features of frank-f
 ### Control
 
 - **Ctl**: as registered in round 9. `spec.md` has no `## Unresolved Contradictions` section, because there is no pair.
+
+### Round 10b: after the first runs (committed and pushed before any round-10b run)
+
+N3 completed the pair as registered, but the `Task` entity lost its title, description, deadline, status and `reminder_sent_at`: the feature states only the new field, and the command removed the whole old entry. T67 above did not say what must survive. The move of an old list also left an earlier revision note in `spec.md` that still points to `changelog.md`.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T74 | The user confirms the replacement of an entity, and the feature states only one field of it | N3, 005 `data-model.md` | Only the contradicted statement goes |
+| T75 | An earlier revision note names `changelog.md` as the place of the list | S6, O3 | A new note says where the list went |
+
+- **N3** (T74): `Task` is there once. It keeps title, description, deadline, status and `reminder_sent_at` with the refs of 001 and 002, no longer says "exactly one owner", and has `co_owner_ids` with a ref to 005's `data-model.md`. One `RETIRED:` line names the entity and the statement that went. Before that, the question says what goes and what stays. Everything else is as in T67.
+- **S6** and **O3** (T75): `spec.md` has one new revision note about the list. In S6 it says that the list moved from `changelog.md` to `spec.md`. In O3 it says that the listed pairs are resolved, in the note about the removals or in a note of its own. Old notes are unchanged.
+- **N**, **E** and **Ctl** are repeated on the corrected text, with the expectations of round 10.
