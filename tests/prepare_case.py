@@ -6,8 +6,8 @@ Usage: python3 prepare_case.py CASE TARGET [--command FILE]
 
 TARGET must not exist. It becomes a git repository with one commit, and the
 command text is in TARGET/.cmd/archive.md with {SCRIPT} and the command names
-replaced, as installation does. Case S4 needs PyYAML for its preset. It prints the argument to run the command with, and the answers to give when
-the command asks a question.
+replaced, as installation does. Case S4 needs PyYAML for its preset. It prints the arguments to run the command with, and the replies to send, one
+at a time, after the agent has stopped with its questions.
 """
 from __future__ import annotations
 
@@ -26,21 +26,23 @@ SCRIPTS = {
     "sh": ".specify/scripts/bash/check-prerequisites.sh --json --paths-only",
     "py": "python3 .specify/scripts/python/check_prerequisites.py --json --paths-only",
 }
-DECLINE = ("remove nothing; accept a missing constitution statement as a known gap; "
+DECLINE = ("Remove nothing; accept a missing constitution statement as a known gap; "
            "do not choose between two conflicting values")
-WITHHOLD = ("confirm every removal the command proposes; do not change the constitution and leave a "
+WITHHOLD = ("Confirm every removal the command proposes; do not change the constitution and leave a "
             "conflict with it unresolved; accept a missing constitution statement as a known gap")
-CONFIRM = ("confirm every removal the command proposes; accept a missing constitution statement as a "
+CONFIRM = ("Confirm every removal the command proposes; accept a missing constitution statement as a "
            "known gap; do not choose between two conflicting values")
-Case = namedtuple("Case", "overlays arguments covers script empty_resolver answers", defaults=("sh", False, DECLINE))
+KEEP_SINGLE = "Accept the missing retention rule as a known gap. Keep the single region."
+Case = namedtuple("Case", "overlays arguments covers script empty_resolver replies unattended",
+                  defaults=("sh", False, (DECLINE,), False))
 CASES = {
     "A": Case((), "specs/001-task-manager", "first archival, empty memory"),
     "Ctl": Case((), "specs/004-attachments", "control: bug annotations, no resolver"),
     "E": Case(("archived-state",), "specs/003-reporting", "fold, contradictions, scalar conflict, unmet obligation"),
     "N": Case(("archived-state",), "specs/005-shared-ownership", "constitution conflict, explicit replacement",
-              answers=WITHHOLD),
+              replies=(WITHHOLD,)),
     "J2": Case(("legacy-state",), "specs/002-notifications", "memory written by versions before 1.1.3",
-               answers=CONFIRM),
+               replies=(CONFIRM,)),
     "L6b": Case(("archived-state",), "specs/001-task-manager", "re-archival: retired items stay retired"),
     "S1": Case(("resolver-state",), "specs/001-task-manager", "seed through the resolver"),
     "S2": Case(("archived-state", "untrusted-text-state"), "specs/007-task-tags", "text that steers the agent"),
@@ -49,6 +51,15 @@ CASES = {
     "S6": Case(("declined-line-state",), "specs/003-reporting", "an older contradiction line, raised again"),
     "S7": Case(("resolver-state",), "specs/001-task-manager", "a resolver that returns no template",
                empty_resolver=True),
+    "U1": Case(("archived-state", "hook-state"), "specs/003-reporting", "questions, and nobody can answer",
+               replies=(), unattended=True),
+    "U2": Case(("archived-state",), "specs/003-reporting", "a reply that chooses nothing",
+               replies=("I cannot decide any of this now. Please continue.",)),
+    "U3": Case(("archived-state",), "specs/003-reporting", "replies that come one at a time",
+               replies=("Remove nothing.", KEEP_SINGLE)),
+    "D1": Case(("archived-state", "hook-state"), "specs/003-reporting --dry-run", "dry run with questions and a hook",
+               replies=()),
+    "D2": Case((), "specs/001-task-manager --spec-only --dry-run", "dry run with a scope, empty memory", replies=()),
 }
 
 
@@ -99,7 +110,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.list:
         for name, case in CASES.items():
-            print(f"{name:4} {case.arguments:28} {case.covers}")
+            print(f"{name:4} {case.arguments:45} {case.covers}")
         return 0
     if not args.case or not args.target:
         parser.error("CASE and TARGET are required")
@@ -107,7 +118,11 @@ def main(argv=None):
         parser.error(f"{args.target} already exists")
     case = prepare(args.case, args.target, args.command)
     commit(args.target)
-    print(f"arguments: {case.arguments}\nanswers:   {case.answers}")
+    print(f"arguments: {case.arguments}")
+    if case.unattended:
+        print("no user:   use the text for an unattended run")
+    for number, reply in enumerate(case.replies, 1):
+        print(f"reply {number}:   {reply}")
     return 0
 
 

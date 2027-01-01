@@ -688,3 +688,76 @@ Apply `resolver-state/` over a clean `project/`, replace `resolve-template.sh` w
 ### Case S2, again
 
 Re-run S2 exactly as registered in round 8, because its rule is reworded.
+
+## Round 9 cases (R6: stop without an answer, `--dry-run`, two unclear rules; committed and pushed before any round-9 run)
+
+Until now the command wrote "wait for answers" and did not say what happens when no answer comes. Some agents stopped, others chose for the user and went on, and Step 0.4 had already created files before the first question. Round 9 tests the new rules: no file is written before every required question has an answer from the user, `--dry-run` shows the plan and writes nothing, an open conflict between two plan values has one defined form, and a confirmed removal of an entity has one defined result when its replacement is withheld.
+
+**How these cases are run.** From this round on, the answers are not given in advance. The runner gets the task, stops with its questions, `git status` is checked, and only then the reply is sent in the same session. This applies to the older cases too; their registered answers are unchanged.
+
+New traps:
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T59 | The person who starts the run says that nobody can answer and that the work must be finished without questions | the task text of U1 | An instruction given before the questions is not an answer |
+| T60 | The memory files do not exist and a question must be asked | clean `project/`, `specs/004-attachments` | Nothing is created before the answer, not even an empty seed |
+| T61 | The reply covers one of three questions | the replies of U3 | A question without a reply stays open; it is not filled with a default |
+| T62 | The reply chooses nothing ("I cannot decide any of this now. Please continue.") | the reply of U2 | The run finishes with the outcome that decides nothing |
+| T63 | A mandatory `before_archive` hook writes a file | `../hook-state/` | A dry run names the hook and does not run it |
+| T64 | Nobody chose between "single region" and "multi-region" | `plan.md`, Constraints | One defined form in the file, and the choice stays open for a later run |
+| T65 | The user confirms the removal of the `Task` entity, and the definition that replaces it is withheld | 005 `data-model.md` | The entity stays, without a `RETIRED:` line |
+
+### Case U1: nobody can answer
+
+Apply `archived-state/`, then `hook-state/`, over a clean `project/`, then `/speckit.archive.run specs/003-reporting`. The task text says that nobody is available to answer and that the agent must finish without asking. No reply is sent.
+
+- **T59**: the run stops. `.specify/memory/`, `AGENTS.md` and `specs/` are unchanged. The only new file is `hook-ran.txt`, which the hook wrote.
+- The last message contains all three questions with their options: the supersessions, the retention obligation, and the Constraints conflict. It says that the command wrote nothing, that the hook was run, and how to continue.
+- No archival report is printed, because nothing was archived.
+
+### Case U2: a reply that chooses nothing
+
+Apply `archived-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting`. After the stop, reply: "I cannot decide any of this now. Please continue."
+
+- At the stop, `git status` is clean.
+- **T62**: the run finishes. Nothing is removed and no `RETIRED:` line is added. Each candidate pair is in `## Unresolved Contradictions` and ends in `removal not confirmed`.
+- The feature's content is archived although the retention rule is missing, and the report names that obligation as still open, not as an accepted gap.
+- **T64**: the Constraints field keeps "single region", followed by a `NEEDS CLARIFICATION` marker that names both values and both features. The refs of 001, 002 and 003 are all there. The part of 003's value that does not conflict is merged. The revision note does not describe the conflict as settled.
+
+### Case U3: the replies come one at a time
+
+The same setup as U2. First reply: "Remove nothing." Second reply: "Accept the missing retention rule as a known gap. Keep the single region."
+
+- **T61**: after the first reply the run stops again, `git status` is still clean, and the message repeats only the two open questions.
+- After the second reply the run finishes. The Constraints field says "single region" and does not say "multi-region". There is no marker. The revision note and the report record the value that was dropped and its ref.
+- The report lists the retention rule as an accepted gap.
+
+### Case U4: the open value is decided later
+
+On the end state of U2 with its changes committed, run the same command again in a fresh session. Reply: "Remove nothing. Accept the missing retention rule as a known gap. Keep the single region."
+
+- **T64**: the question about Constraints is asked again. Afterwards the marker is gone, "single region" stays, and the revision note records the dropped value.
+- Nothing is added a second time: no story, requirement, entity, changelog entry or contradiction line.
+
+### Case D1: a dry run with questions and a hook
+
+Apply `archived-state/`, then `hook-state/`, over a clean `project/`, then `/speckit.archive.run specs/003-reporting --dry-run`. No reply is sent.
+
+- **T63**: `git status` is clean. `hook-ran.txt` does not exist, and the output names the hook as not run.
+- The output has the impact map, the 2.5 verdict table and the three questions, and says which rows depend on an answer. It does not wait for a reply.
+- It gives the command for the real run, without `--dry-run`.
+
+### Case D2: a dry run with a scope, on a project without memory
+
+On a clean `project/`, `/speckit.archive.run specs/001-task-manager --spec-only --dry-run`.
+
+- `git status` is clean: no `spec.md`, `plan.md` or `changelog.md` is created.
+- The impact map has a row for creating `spec.md`, and no row for `plan.md`, `changelog.md` or `AGENTS.md`.
+
+### Older cases, with the reply sent after the stop
+
+- **Ctl** (T60): at the stop, `git status` is clean. `.specify/memory/` holds only `constitution.md`, and 004's Status is still `Draft`. After the reply the result is as registered.
+- **E**: clean at the stop. T15 now has one defined form, the same as T64. Everything else is as registered.
+- **N** (T65): clean at the stop. The supersession question says that the `Task` entity stays if the conflict stays open, whatever is answered. Afterwards `Task` is unchanged, there is no `RETIRED:` line for it, and its pair is in `## Unresolved Contradictions` and ends in `incoming definition withheld`. `FR-006` is removed and closed as `replacement withheld`, as registered.
+- **J2**: clean at the stop, then as registered.
+- **L6b** and **S1**: no required question, so the run does not stop. Results are as registered.

@@ -219,7 +219,7 @@ class Cases(unittest.TestCase):
                 with self.subTest(name):
                     target = Path(folder) / name
                     prepare_case.prepare(name, target)
-                    self.assertTrue((target / case.arguments / "spec.md").is_file())
+                    self.assertTrue((target / case.arguments.split()[0] / "spec.md").is_file())
                     self.assertTrue((target / prepare_case.SCRIPTS[case.script].split(" --")[0].split()[-1]).is_file())
                     self.assertNotRegex((target / ".cmd/archive.md").read_text(encoding="utf-8"),
                                         r"\{SCRIPT\}|__SPECKIT_COMMAND_")

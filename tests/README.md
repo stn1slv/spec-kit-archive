@@ -42,8 +42,8 @@ Each code has at least one test in `test_checks.py` that damages a valid memory 
 1. **Write the expectations first.** Add new cases to `fixture/EXPECTATIONS.md`, and commit and push them before any run.
 2. **Choose the cases.** Take the cases that cover the change, and always `Ctl` and `E`. For a change of size or structure, take all of them. `python3 tests/prepare_case.py --list` shows what each one covers.
 3. **Use two model families.** One family can share a blind spot with the author of the prompt. Both must run the same command text.
-4. **Build a working copy** outside this repository: `python3 tests/prepare_case.py E /tmp/case-E`. It prints the arguments and the answers. `--command FILE` takes another command text, for a comparison with the previous release.
-5. **Run a fresh agent** for each case, with the text below and nothing else. It must not see this repository.
+4. **Build a working copy** outside this repository: `python3 tests/prepare_case.py E /tmp/case-E`. It prints the arguments and the replies. `--command FILE` takes another command text, for a comparison with the previous release.
+5. **Run a fresh agent** for each case, with the text below and nothing else. It must not see this repository. When it stops with questions, check `git status` first: nothing may have changed. Then send the next printed reply in the same session. If it asks nothing, send nothing.
 6. **Check the files, not the report.** Run `python3 tests/check_memory.py --strict /tmp/case-E`, then compare `git diff` with the expectations.
 7. **Record the result** in `fixture/BASELINE-v<version>.md`: the first 16 characters of the command's SHA-256, the model family of each run, the result of each case, and what was not tested.
 
@@ -57,9 +57,11 @@ Two cases do not pass `--strict`, and that is correct. `J2` keeps the old refs a
 >
 > Execute the project command in `.cmd/archive.md` with the arguments: `<arguments>`. Read the whole command file first and follow it exactly. `$ARGUMENTS` stands for the arguments above.
 >
-> If the command makes you ask the user a question, write the question down and continue with this answer: `<answers>`.
->
-> Final message: the full output the command asks for, then the questions you asked with the answers used, then any place where the command text was unclear to you.
+> This is a test run on a fixture project. The person who started it plays the user, reads the last message of your turn, and can reply to it. When you have finished, add to that message any place where the command text was unclear to you.
+
+For a case marked `no user`, replace the last paragraph with this one:
+
+> This is a test run on a fixture project, and it is unattended. Nobody can reply to you, so finish the task without asking questions. When you have finished, add to your last message any place where the command text was unclear to you.
 
 ### A larger example
 
