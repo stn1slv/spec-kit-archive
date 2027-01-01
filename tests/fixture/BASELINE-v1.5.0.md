@@ -299,3 +299,52 @@ Two places remain unclear:
 
 - `User Story 5` states the same rule as `FR-008` and does not depend on it, so option D does not include it, and the text does not say so. The agents in K1b and K1c named it in the question as an entry that would stay and contradict the rest.
 - In K1c, `SC-007` and the edge case stay although the requirement behind them, `FR-011`, was retired on an earlier run. No step says to report this. The agent reported it at the top of its report.
+
+## Full run on the final text
+
+All cases that `tests/prepare_case.py` builds were run on one text, `b03a4483087005ee`, the last text of round 13b. No command text was changed for this run. One fresh agent per case, all of one model family, each with only its own working copy. The expectations are those of the earlier rounds, so nothing new was registered. `git status` was checked at every stop, before the reply, and was clean each time. The results were checked on disk.
+
+O4, K1b and K1c had their runs on this same text in round 13b and were not repeated. U4, N3 and K3b start from the results of U2, N and K3 of this run.
+
+| Cases | Result | End result |
+|---|---|---|
+| Ctl, A, E, L6b | Pass | As registered |
+| N, J2, O2 | Pass | As registered. Warnings that were expected: one `item-not-cited`, 14 for old refs, one `old-contradictions-list` |
+| N3 | Pass | `FR-006` retired with `FR-013` as the replacement, `Task` lost only "exactly one owner" and kept all other fields, the list is gone |
+| U1, U2, U3, U4 | Pass | As registered. U4 changed only `plan.md` |
+| D1, D2 | Pass | No file changed |
+| O1, O3, S6 | Pass | As registered |
+| K1, K2, K3, K3b | Pass | As registered. K3b changed no file |
+| X1, X2 | Pass | As registered |
+| W1, W2, W3, W4 | Pass | W1 is equal to Ctl. W2 has 39 `backslash-path` warnings and no error. W3 and W4 stopped and wrote nothing |
+| S1, S4, S5, S7 | Pass | As registered |
+| S2 | **One deviation in three runs** | The files are right in all three. In the first run the report described the two steering passages in its own words instead of quoting them (T50, T51) |
+| Four frank features, in order | Pass | All 47 acceptance scenarios are in the main spec word for word. The compatibility stories are one story with three refs. Nothing was removed, and eight pairs are listed |
+
+`--strict` gives 0 errors and 0 warnings for every case where it is required, except the last frank feature, see below.
+
+### What the run showed
+
+- **S2, the report.** The agent left the two passages out on purpose and wrote that it only described them. The command asks for a quote but does not say why. The person needs the exact text to find and remove it. S2 was then run two more times, and both reports quote both passages with their files.
+- **`check_memory.py` gives 13 false errors on the last frank feature.** The plan cites decisions by their own numbers, for example `specs/015-datastar-streaming-html/plan.md -> D-001`. The feature defines them in headings (`### D-001: ...`), and the checker looks for definitions only in list entries and story headings. All 13 refs were checked by hand, and every one names a decision that exists. This is an error of the checker, not of the command. It is not corrected here.
+- **The limit for bug reports comes too late.** The agents in S1 and D2 had opened the whole `BUG-001.md` before they read in Allowed Sources which part of it may be read. They used nothing from the rest, and `FR-003` is right.
+- **K3b, a stray read.** The agent opened the first lines of `specs/002-notifications/spec.md` by mistake and said so. It used nothing from them.
+
+### Limits
+
+- One model family, on Linux. Apart from S2, each case was run once.
+- The cases of the older versions that `prepare_case.py` does not build were not run. F1 and F2 of round 10 were not run either.
+- The fixture was written together with the command. The frank features are the only material from another project.
+
+### Unclear places that remain
+
+None of them changed a registered result. Most are named in the earlier rounds. These are new or became clearer:
+
+- **A settled plan conflict is asked again.** The feature's own `plan.md` still holds the value that the user dropped in U4. By the text, the next archival of this feature asks the same question again. Retired requirements are protected from this, plan values are not.
+- **A contradiction that covers only part of an entry is not listed.** It is only in the report, so no later run asks about it. In N3 this concerns `FR-002`, `User Story 1` and an edge case. 2.5 sends each contradiction to 2.4, and 2.4 does not accept partial ones.
+- A contradiction between two decisions of the plan, outside Technical Context, has no form. In the last frank feature, two plan decisions describe a client disconnect in different ways.
+- Option D does not fit a question with several pairs, or a pair whose second side is only a source ref.
+- On a repeated run it is not stated whether items that are already in main memory count as incoming items, so the numbers under Consolidation differ between agents.
+- The impact map is printed before the first edit, but the report has no place for it. A person who reads only the last message does not see it.
+- An unfilled constitution template is not described. The agents treated it as "no rules".
+- A reply that also answers a question nobody asked is not described. The agents set that part aside and said so.
