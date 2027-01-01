@@ -206,6 +206,18 @@ class Memory(unittest.TestCase):
         self.replace(SPEC, ref + "Flow1]", ref + "FR-003]")
         self.assertIn("item-not-cited", {f.code for f in check_memory.check(self.root)})
 
+    def test_a_decision_is_defined_by_its_heading(self):
+        self.state("archived")
+        source = self.root / "specs/002-notifications/plan.md"
+        text = source.read_text(encoding="utf-8")
+        source.write_text(text + "\n### D-001: One queue\n\nSee D-002.\n\n```text\n### D-003: x\n```\n", encoding="utf-8")
+        ref = "x [Source: specs/002-notifications/plan.md -> %s]"
+        self.replace(PLAN, "## Summary", "## Summary\n\n" + ref % "D-001")
+        self.assertEqual(check_memory.check(self.root), [])
+        for name in ("D-002", "D-003"):  # only mentioned, and only in a code block
+            self.replace(PLAN, "## Summary", "## Summary\n\n" + ref % name)
+        self.assertEqual([f.code for f in check_memory.check(self.root)], ["missing-item"] * 2)
+
     def test_coverage_follows_the_link_target(self):
         self.state("archived")
         self.replace(LOG, LINK, LINK.replace("[specs/002-notifications/spec.md]", "[Notifications]"))
