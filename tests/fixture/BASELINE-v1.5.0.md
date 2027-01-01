@@ -269,7 +269,33 @@ Two gaps of round 12c are closed. An entry without an ID is named by its opening
 
 None of them changed a registered result, and none is fixed here. The places named in round 12 are still open, and these are new:
 
-- Option D of the supersession question says "the newer entry". In K1b the entry proposed for removal is the newer one, so the words are wrong there. In rounds 12c and 13 the agent saw this and wrote "remove FR-008 instead".
+- Option D of the supersession question said "the newer entry". Round 13b corrects it.
 - On a repeated run, a field with an open marker counts as a field that the run writes, so the question about it is asked again although nothing else changes there.
 - 5.2 asks to call an open conflict open in the revision note, but a run that changes nothing in `plan.md` writes no note.
 - When a later run retires an item, the older changelog entry still lists it under "What was added". The agents left it as history.
+
+### Round 13b
+
+Expectations were registered and pushed before the runs in `d415da7`.
+
+Option D of the supersession question said "Remove the newer entry instead". When the proposed entry is the newer one, as in K1b, this is the same as option A. The option now names the ID of the entry that is not proposed, and the two rules of 5.1.1 behind it no longer speak of "newer" and "older".
+
+| Text | SHA-256 prefix of `commands/archive.md` |
+|---|---|
+| First (round 13b) | `47498d3e22cd507f` |
+| Corrected | `b03a4483087005ee` |
+
+On the first text, O4, K1b and K1c were run up to their questions. Option D was right in all three. But the agent in K1c saw that the rule "do not add a removed entry again" now covered only the entry that is not proposed. Before the change it covered the newer one, so K1b had lost its rule. These runs got no reply and do not count. On the corrected text the rule covers every removed entry that came from the feature being archived, and all three cases were run again from the start.
+
+| Case | Result | End result |
+|---|---|---|
+| O4, the proposed entry is the older one | Pass | Option D names `User Story 7` and `FR-011`. Both went, and `FR-008`, `User Story 5` and `SC-005` stay |
+| K1b, the proposed entry is the newer one | Pass | Option D names `FR-008` with its dependent `SC-005`. `SC-007` and the edge case went with `no replacement`, the list is gone, and neither item was added again |
+| K1c, the same, and the user chooses the other entry | Pass | `FR-008`, `User Story 5` and `SC-005` went, each with `no replacement`. `SC-007` and the edge case stay unchanged, the list is gone, and `User Story 7` and `FR-011` did not come back |
+
+`--strict` gives 0 errors and 0 warnings for all three results. K1b and K1c start from the result of K1 of round 13, which the text of round 13 wrote. K1, K3 and K3b were not repeated on the corrected text.
+
+Two places remain unclear:
+
+- `User Story 5` states the same rule as `FR-008` and does not depend on it, so option D does not include it, and the text does not say so. The agents in K1b and K1c named it in the question as an entry that would stay and contradict the rest.
+- In K1c, `SC-007` and the edge case stay although the requirement behind them, `FR-011`, was retired on an earlier run. No step says to report this. The agent reported it at the top of its report.

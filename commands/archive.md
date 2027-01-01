@@ -659,7 +659,7 @@ Use this format, then follow **No answer, no write** below:
 
 ```markdown
 ## Question [N]: Confirm supersessions
-**Context**: [List each candidate as `OLD-ID ← NEW-ID`, quoting both entries. For a re-raised pair, name the entry proposed for removal and say that the other one can be removed instead. For a dependent candidate (2.4), name the entry it depends on and say that it stays when that entry stays. For a re-raised pair, also name the entries that depend on the newer one]
+**Context**: [List each candidate as `OLD-ID ← NEW-ID`, quoting both entries. For a re-raised pair, name the entry proposed for removal and say that the other one can be removed instead. For a dependent candidate (2.4), name the entry it depends on and say that it stays when that entry stays. For a re-raised pair, also name the entries that depend on the other one]
 **Decision Needed**: Which of these should be removed from `.specify/memory/spec.md`?
 **Suggested Answers**:
 | Option | Answer | Implications |
@@ -667,7 +667,7 @@ Use this format, then follow **No answer, no write** below:
 | A | Remove all listed | Each entry is deleted, its ID retired, and one `RETIRED:` line written to changelog.md |
 | B | Remove none | Main spec keeps both entries; each contradiction is listed in spec.md and re-raised next run |
 | C | Remove only [IDs] | Confirm a subset; the rest are kept and recorded as unresolved |
-| D | Remove the newer entry instead [only for re-raised pairs] | The older entry wins. The newer one is retired together with the entries that depend on it: [name them, or "none"]. Entries that depend on the older one stay |
+| D | Remove [ID of the entry that is not proposed] instead [only for re-raised pairs] | The entry proposed above stays, with the entries that depend on it. The other one is retired together with the entries that depend on it: [name them, or "none"] |
 | Custom | Provide your own | [How it affects which entries survive] |
 
 **Your choice**: _[Wait for user response]_
@@ -871,11 +871,13 @@ For each other supersession candidate **confirmed by the user in Step 3**:
 
    **Report only — never rewrite one**, and say so plainly: this rule produces a pointer for the user, not an edit, because judging that a passage is about the retired behavior is prose judgment that can be wrong. That constrains **this** scan's output and nothing else — where another step edits a passage on its own authority (5.2's scalar conflict branch, or its "reflects the implemented state" rule), that step still governs. Report findings under `## Superseded Requirements`, beside the dangling-reference list. When the bounded look turns up nothing, say **that**, naming what you examined, rather than reporting a bare "none" — an unbounded silence is indistinguishable from not having looked, which is the failure 2.5 exists to prevent.
 
-**When the user removes the newer entry of a re-raised pair**, the removal works the same way, and the older entry is the replacement: `RETIRED: FR-023 (from specs/007-invoice/spec.md -> FR-002) → replaced by FR-012`. If one of the removed entry's source refs names the feature being archived, its files still state the item. Treat that item as already retired for the rest of this run, as 2.0 does on later runs: steps 2 to 8 do not add it again or fold it into another entry, and the report lists it under `## Superseded Requirements`.
+**When the user removes the other entry of a re-raised pair**, the one that was not proposed, the removal works the same way, and the entry that stays is the replacement when it states the rule that now holds. Normally the removed one is the newer entry: `RETIRED: FR-023 (from specs/007-invoice/spec.md -> FR-002) → replaced by FR-012`. When the entry that stays states no such rule, for example an outcome that only measures something, write `→ no replacement`.
+
+**A removed entry that came from the feature being archived** is not added again on this run, whichever entry of a pair it was. If one of the removed entry's source refs names the feature being archived, its files still state the item. Treat that item as already retired for the rest of this run, as 2.0 does on later runs: steps 2 to 8 do not add it again or fold it into another entry, and the report lists it under `## Superseded Requirements`.
 
 **A dependent candidate** (2.4) is not removed when the entry or the entity statement it depends on stays, even if the user confirmed it: the behavior it describes is still in the spec. Say so in the report. Record it in `## Unresolved Contradictions` directly below the line of that entry, with the same second side and the words `depends on FR-012`.
 
-**When the user keeps the older entry of a pair**, that entry and its dependents need no line, because nothing contradicts them any more. The dependents of the removed newer entry go with it when the user confirmed them, as in option D of the question. One that was not confirmed stays and now contradicts the entry the user kept, so it needs a line, with the dependent entry **first**.
+**When the user keeps the proposed entry of a re-raised pair and removes the other one**, the kept entry and its dependents need no line, because nothing contradicts them any more. The dependents of the removed entry go with it when the user confirmed them, as in option D of the question. One that was not confirmed stays and now contradicts the entry the user kept, so it needs a line, with the dependent entry **first**.
 
 Candidates the user did not confirm are left untouched, recorded in `## Unresolved Contradictions` (5.1.2), and reported in Step 6. Never remove an entry without explicit confirmation.
 
