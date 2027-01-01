@@ -1,6 +1,6 @@
 # Baseline: v1.5.0 against the fixture (in progress)
 
-v1.5.0 is not released. This file covers four parts of it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. Round 11: paths with backslashes. Round 12: similar entries in other words, and entries that depend on a replaced one. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
+v1.5.0 is not released. This file covers four parts of it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. Round 11: paths with backslashes. Round 12: similar entries in other words, and entries that depend on a replaced one. Round 13: the `RETIRED:` line of an entry without an ID. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
 
 ## Round 9
 
@@ -241,8 +241,35 @@ Named by the agents. None of them changed a registered result, and none is fixed
 - Key decisions from `research.md` are extracted in Step 1, but no step says where they go.
 - The date of a changelog entry that a later run updates is not defined. The agents kept the old date.
 - It is not said whether 5.5 (the feature's Status) runs under `--spec-only`.
-- An entry without an ID, such as an edge case, has no form of its own in a `RETIRED:` line. In K3 the agent wrote its opening words in quotes with the note "(edge case, no ID)".
-- What replaces an entry that only depended on a retired one is not clear. `SC-007` has "no replacement" in K3, where it went together with `FR-011`. In K1b it is "replaced by FR-008", because it was one side of a listed pair.
+- An entry without an ID had no form in a `RETIRED:` line, and it was not clear what replaces an entry that only depended on a retired one. Both are fixed in round 13.
 - An entry can depend on two others, here `SC-005` on `FR-008` and `User Story 5`. The line format shows one `depends on`. Some agents named both, and some named one.
 - When the feature that raised a listed pair is archived again, the same contradiction is found twice, as the listed pair and as a new one. All agents asked once.
 - 5.1.1 says to report a passage in `plan.md` that describes a retired behavior, and 5.2 says that the plan shows the implemented state. The agents reported such passages, and in K2 the agent also rewrote the Summary, because the feature's own plan states the new behavior.
+
+## Round 13
+
+Expectations were registered and pushed before the runs in `7d7b904`. The procedure is that of round 9. The text has the SHA-256 prefix `28c7e4207f5f5b16`.
+
+Two gaps of round 12c are closed. An entry without an ID is named by its opening words in quotes and its kind, in the `RETIRED:` line and in the list of contradictions. And an entry that only depended on a retired one has `no replacement`, also when it was one side of a listed pair.
+
+| Case | Result | End result |
+|---|---|---|
+| K1 | Pass | As in round 12c. The list names the edge case as `"A task is completed between the daily run" (edge case)` |
+| K1b, the next run on that result | Pass | `SC-007` and the edge case went, both with `no replacement`. `FR-008`, `User Story 5` and `SC-005` stay, and no list is left |
+| K3 | Pass | As in round 12c, with the edge case in the new form |
+| K3b, the next run on that result | Pass | All four removed items are reported as already retired, no question names them, and no file changed |
+
+`check_memory.py --strict` passes for every result.
+
+### Limits
+
+- One model family, one run per case. The other cases were not run on this text. The full check before the release covers them.
+
+### Unclear places that remain
+
+None of them changed a registered result, and none is fixed here. The places named in round 12 are still open, and these are new:
+
+- Option D of the supersession question says "the newer entry". In K1b the entry proposed for removal is the newer one, so the words are wrong there. In rounds 12c and 13 the agent saw this and wrote "remove FR-008 instead".
+- On a repeated run, a field with an open marker counts as a field that the run writes, so the question about it is asked again although nothing else changes there.
+- 5.2 asks to call an open conflict open in the revision note, but a run that changes nothing in `plan.md` writes no note.
+- When a later run retires an item, the older changelog entry still lists it under "What was added". The agents left it as history.

@@ -219,6 +219,20 @@ class Memory(unittest.TestCase):
                      "> RETIRED: FR-001 (from specs/002-notifications/spec.md -> FR-004)\n\n## Merged Features Log")
         self.assertIn("item-not-cited", {f.code for f in check_memory.check(self.root)})
 
+    def test_an_entry_without_an_id_is_named_by_a_phrase(self):
+        phrase = '"A card expires" (edge case)'
+        self.state("archived")
+        self.replace(LOG, RETIRED, f'- RETIRED: {phrase} (from specs/001-task-manager/spec.md -> "A card expires") '
+                                   "\u2192 no replacement. Reason: x.\n" + RETIRED)
+        self.assertEqual(check_memory.check(self.root), [])
+        spec = self.root / ".specify/memory/spec.md"
+        pair = f"- {phrase} vs FR-008 \u2014 x. Raised by specs/002-notifications on 2027-01-01; removal not confirmed.\n"
+        text = spec.read_text(encoding="utf-8").rstrip("\n") + "\n\n## Unresolved Contradictions\n\n" + pair
+        spec.write_text(text, encoding="utf-8")
+        self.assertEqual(check_memory.check(self.root), [])
+        spec.write_text(text.replace("vs FR-008", "vs FR-004"), encoding="utf-8")
+        self.assertEqual({f.code for f in check_memory.check(self.root)}, {"resolved-contradiction"})
+
     def test_a_deeper_story_ends_at_the_next_heading(self):
         text = "#### User Story 1 - a\ntext\n#### Edge Cases\n- x [Source: specs/a/spec.md -> FR-001]\n"
         self.assertEqual(check_memory.parse_entries(text)[0].refs, [])

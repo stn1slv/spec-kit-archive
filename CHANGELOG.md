@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A redefined entity keeps its other fields.** When a feature stated only one new field of an existing entity and that field contradicted the old definition, a confirmed removal deleted the whole entry, and its other fields were lost. Now only the contradicted statement goes.
 - **Removing the newer entry of a listed pair has a lasting effect.** When the feature being archived had added that entry, its files still hold the item, and nothing stopped the same run from adding it again. The question now also says which entry of a listed pair is proposed for removal: the older one.
 - **Folding a story keeps its acceptance scenarios word for word.** No rule said so, and one run rewrote a scenario in the words of main memory. Only an ID of the feature, such as `FR-002`, is replaced with the one the item has in main memory, where the old number often names another rule. Two stories that exclude each other are a contradiction now, even when they serve the same goal.
+- **A retired entry without an ID has a fixed form.** The `RETIRED:` line was defined only for IDs and entities, so a removed edge case was written in different ways. It is now named by its opening words in quotes and its kind, and the next run recognizes it. An entry that only depended on a retired one is recorded with `no replacement`.
 
 ## [1.4.1] - 2027-01-01
 
