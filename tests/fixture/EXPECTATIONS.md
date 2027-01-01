@@ -923,3 +923,15 @@ Overlay `archived-state/`, with every path of 001 in the three memory files writ
 ### Repeated cases
 
 - **Ctl** and **L6b**, as registered: a path with `/` works as before.
+
+### Round 11b: after the first runs (committed and pushed before any round-11b run)
+
+The first text had three weak places. It asked to read `\` as `/` in tokens that look like a feature path, but a token has that look only after the change. It sent every drive path that names no directory to the error, so the short form `C:\repo\specs\001` could not work, although `specs\001` does. It resolved `.\specs\001-x` against the working directory of the shell, also when the shell is outside the project.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T82 | `.\specs\004-attachments\`, and the agent's shell starts outside the project | W1 | The feature of this project is found without doubt |
+
+- **W1** to **W4** are repeated on the corrected text, with the expectations above.
+- **Ctl** and **L6b** are not repeated if they pass on the first text, because the correction changes only how a path is read. A path such as `specs/001-x` takes the same rules as before.
+- The short form with a drive cannot be tested here, because this computer has no drives.
