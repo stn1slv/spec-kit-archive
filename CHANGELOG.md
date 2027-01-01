@@ -14,12 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **The command stops when a required question has no answer.** It said "wait for answers" but not what to do when none came, so some agents stopped and others chose for the user. Now the run ends with the open questions and nothing written. This changes unattended runs: a feature that raises a required question is no longer archived until somebody replies. An instruction given at the start, such as "finish without asking", is not a reply. A reply that chooses nothing ("decide later") is accepted and has a defined outcome for each kind of question.
+- **Unresolved contradictions are listed in `spec.md`.** The section `## Unresolved Contradictions` was the last section of `changelog.md`, so an agent that read only `spec.md` saw two requirements that exclude each other and no hint about it. It is now the last section of `spec.md`. The entries themselves are not marked or changed. The next run that may write both files moves an existing list, each line with its text. Versions before 1.5.0 do not read the new place.
+- **`--spec-only` records the contradictions it finds.** The list was in a file out of scope, so such a run left both entries in the spec and no later run asked about them. They are now listed like any other, and the next full run asks.
 - **Memory files are created after the questions.** Step 0.4 created empty seeds before the first question, so a run that stopped there left files behind. Step 0.4 now only records what is needed, and the new step 5.0 creates it.
 
 ### Fixed
 
 - **An open conflict between two plan values has one form.** When nobody chose between, for example, "single region" and "multi-region", some runs kept both and some dropped one. The field now keeps its value with a `NEEDS CLARIFICATION` marker that names both, and a later run that writes the field asks again.
-- **A confirmed removal of an entity whose replacement is withheld.** Two rules disagreed: one removed the entity, the other kept it. The entity now stays, the question says so beforehand, and the changelog line for the pair ends in `incoming definition withheld`.
+- **A confirmed removal waits while its replacement is withheld.** When a constitution conflict kept the replacing item out, the old requirement was still removed, and the main spec said nothing about that behaviour. For entities two rules disagreed about it. Now the existing entry stays, for every kind of entry, the question says so beforehand, and the line for the pair ends in `incoming item withheld`. New `RETIRED:` lines no longer end in `replacement withheld`; lines that already do stay valid.
+- **A redefined entity keeps its other fields.** When a feature stated only one new field of an existing entity and that field contradicted the old definition, a confirmed removal deleted the whole entry, and its other fields were lost. Now only the contradicted statement goes.
+- **Removing the newer entry of a listed pair has a lasting effect.** When the feature being archived had added that entry, its files still hold the item, and nothing stopped the same run from adding it again. The question now also says which entry of a listed pair is proposed for removal: the older one.
 
 ## [1.4.1] - 2027-01-01
 

@@ -539,7 +539,9 @@ Two rules bound what counts:
   **Two things this procedure does not govern.** An **entity's fields are not independent clauses** — an entity is identity-keyed, so a same-named entity whose definition is incompatibly redefined is a whole-entry contradiction however few fields differ, and it routes to the supersession flow as 2.5 step 4 says. And a **re-raised pair** has no incoming item and no feature spec to read, so none of the three tests apply and the tie-break must not swallow it: present it to the user on the strength of the earlier run's verdict, exactly as the re-raise paragraph below says. The tie-break governs only a pair this run is judging for the first time.
 - **Overlap is not supersession.** If both entries can hold at once, this is ordinary consolidation (5.1), not a supersession.
 
-Also read the `## Unresolved Contradictions` section of `.specify/memory/changelog.md`, if that file exists, and re-raise each pair listed there as a candidate while both entries are still present and still contradictory. That is how a contradiction whose removal was not confirmed on an earlier run gets another chance to be resolved. Present a re-raised pair as `FR-012 (main) vs FR-023 (main)`, since both sides already carry main-memory IDs.
+Also read the `## Unresolved Contradictions` section of `.specify/memory/spec.md` (5.1.2). Versions before 1.5.0 kept this section in `.specify/memory/changelog.md`, so read it there too; a pair listed in both files counts once. Re-raise each listed pair as a candidate while both entries are still present and still contradictory. That is how a contradiction whose removal was not confirmed on an earlier run gets another chance to be resolved. Present a re-raised pair as `FR-012 (main) vs FR-023 (main)`, since both sides already carry main-memory IDs. **Propose the entry named first in the line for removal**: it is the older one, and the later feature contradicted it. Say in the question that the user can remove the other entry instead. A line that names its incoming side by a source ref has one main-memory entry only: re-raise it when this run archives the named feature or a feature that touches the same entity.
+
+**The lines of this list are not entries of the main spec.** They name entries. Never fold into them, shortlist them in 2.5 or judge them for supersession. Do not count their IDs when looking for the highest ID: a line can carry a feature's own number. A line that says `Raised by specs/007-invoice` does not show that this feature was archived.
 
 Report each candidate with the evidence quoted:
 ```
@@ -597,7 +599,7 @@ If conflicts or gaps require human judgment, ask **only questions that materiall
 
 - The opening promise that nothing is lost from the feature's own artifacts, and 5.1's **Empty seed** rule that nothing extracted in Step 1 may be left out, both mean *nothing except an item withheld by an unresolved 2.1 conflict*. That item is named in the report instead, so it is visible rather than lost, and re-archiving after the conflict is resolved brings it in. An item 2.0 finds **already retired** is left out on the same terms: it is named under `## Superseded Requirements`, and the earlier confirmed removal is why it stays out.
 - A withheld item's **2.5 fold verdict is not applied.** The pair simply does not fold, exactly as a fold pair whose target was removed by a supersession does not fold; count it as not folded, and name the reversion in the Step 6 report. "Folding matches the verdict table exactly" means every fold it marks *whose incoming item was archived*.
-- When a withheld item is the **replacement for a confirmed supersession**, its `RETIRED:` line cannot name a replacement that was never written. Close it as `→ replacement withheld (unresolved constitution conflict)` (5.1.1 step 3 defines this closure) and name the pair under `## Outstanding Items`. This satisfies the no-`<pending>` rule with a true statement rather than a false `no replacement`. **Warn about this pairing in the questions themselves**: when a supersession candidate's replacing item is also a conflict candidate, say so in the supersession question, so the user is not confirming a removal whose replacement they are about to withhold in the next answer. **Both questions are still asked.** They decide different things — the conflict question decides the fate of the *incoming* item, the supersession question decides whether an *existing* main-memory entry is removed — and no answer to the first can stand in for the second, because removal always needs its own explicit confirmation. One statement being covered by two findings is a reason to cross-reference the questions, never a reason to drop one.
+- When a withheld item is the **replacement for a confirmed supersession**, the removal is not carried out and the existing entry stays (5.1.1). Otherwise the main spec would lose a rule that nothing replaces. **Say this in the supersession question**: when a candidate's replacing item is also a conflict candidate, write that the existing entry stays, whatever is answered here, as long as the conflict stays unresolved. **Both questions are still asked.** They decide different things — the conflict question decides the fate of the *incoming* item, the supersession question decides whether an *existing* main-memory entry is removed — and no answer to the first can stand in for the second, because removal always needs its own explicit confirmation. One statement being covered by two findings is a reason to cross-reference the questions, never a reason to drop one.
 - Two other absolutes are amended by the same exception. 5.1 step 2's "never drop a story" and 5.2's "compose **all** of them into the shared field" both mean *all except an item withheld this way, or an item 2.0 found already retired*. A withheld story is named in the report rather than archived; a withheld plan statement is not composed into a shared field.
 
 **Always ask** if any supersession candidates were detected in Step 2.4, **provided the supersession gate is open** (defined once below). Removal is destructive and requires explicit confirmation. Ask this question first if the budget is tight.
@@ -610,11 +612,7 @@ If conflicts or gaps require human judgment, ask **only questions that materiall
 
 When the gate is closed: do not ask the question, remove nothing, write no `RETIRED:` lines, and report the candidates as deferred, naming the scope that closed the gate. This gate governs the whole supersession flow — Step 3 and 5.1 alike.
 
-**A closed gate also blocks the contradiction record.** The `## Unresolved Contradictions` list lives in `changelog.md`, so when that file is out of scope the deferred candidates cannot be written down anywhere durable. Meanwhile 5.1 still adds the feature's conflicting item as a new entry (except a same-named entity, which is never duplicated — its incoming definition is simply not archived, so what is lost there is the record, not spec hygiene), so the main spec ends the run holding both sides of a contradiction that nothing will re-raise. This is the one case where a scope modifier leaves the spec in a worse state than a full run.
-
-Do not paper over it. Report those candidates under a distinct **"deferred and unrecorded"** heading in Step 6, state plainly that they will **not** be raised again automatically, and recommend re-running the command at full scope to resolve them. If the run can be made at full scope instead, that is always the better option.
-
-**A warning the supersession question needs for entities.** When a candidate is an entity whose incoming definition is also a conflict candidate, say in the question that the existing entity stays, whatever is answered here, as long as the conflict stays unresolved (5.1).
+**A closed gate does not block the contradiction record.** The gate needs `spec.md` and `changelog.md`; the `## Unresolved Contradictions` list needs only `spec.md`, and without `spec.md` in scope 2.4 finds no candidates at all. So with `--spec-only` each deferred candidate is recorded in the list (5.1.2) with the ending `removal not confirmed`, unless an old list in `changelog.md` already holds the pair, and the next run whose gate is open asks about it. Recommend that full-scope run in the report.
 
 Use this format, then follow **No answer, no write** below:
 
@@ -633,17 +631,17 @@ Use this format, then follow **No answer, no write** below:
 **Your choice**: _[Wait for user response]_
 ```
 
-**For supersession candidates**, ask **one** question covering all of them rather than one question per candidate, which would exhaust the question budget:
+**For supersession candidates**, ask **one** question covering all of them rather than one question per candidate, which would exhaust the question budget. For an entity that the feature redefines, say which statements would go and that the other fields stay (5.1.1):
 
 ```markdown
 ## Question [N]: Confirm supersessions
-**Context**: [List each candidate as `OLD-ID ← NEW-ID`, quoting both entries]
+**Context**: [List each candidate as `OLD-ID ← NEW-ID`, quoting both entries. For a re-raised pair, name the entry proposed for removal and say that the other one can be removed instead]
 **Decision Needed**: Which of these should be removed from `.specify/memory/spec.md`?
 **Suggested Answers**:
 | Option | Answer | Implications |
 |--------|--------|--------------|
 | A | Remove all listed | Each entry is deleted, its ID retired, and one `RETIRED:` line written to changelog.md |
-| B | Remove none | Main spec keeps both entries; each contradiction is recorded and re-raised next run |
+| B | Remove none | Main spec keeps both entries; each contradiction is listed in spec.md and re-raised next run |
 | C | Remove only [IDs] | Confirm a subset; the rest are kept and recorded as unresolved |
 | Custom | Provide your own | [How it affects which entries survive] |
 
@@ -652,7 +650,7 @@ Use this format, then follow **No answer, no write** below:
 
 Treat anything the user does not explicitly confirm as **not** superseded.
 
-Every candidate the user does not confirm leaves two conflicting entries in the main spec. Record each one in the top-level `## Unresolved Contradictions` section of `changelog.md` (see 5.4) as well as in the Step 6 report, so 2.4 re-raises it on the next run instead of it becoming invisible.
+Every candidate the user does not confirm leaves two conflicting entries in the main spec. Record each one in the `## Unresolved Contradictions` section of `spec.md` (5.1.2) as well as in the Step 6 report, so 2.4 re-raises it on the next run instead of it becoming invisible.
 
 ### No answer, no write
 
@@ -688,7 +686,7 @@ Print no Archival Report for a paused run, and skip Step 7.
   | Question | Outcome |
   |---|---|
   | Supersession | Nothing is removed. Each pair is recorded as `removal not confirmed` |
-  | Constitution conflict | Unresolved: the item is withheld |
+  | Constitution conflict | Unresolved: the item is withheld, and an entry it would replace stays |
   | Unmet obligation | The content is archived. The report calls the obligation **still open**, not an accepted gap |
   | Technical Context conflict | Left open, in the form 5.2 gives |
 
@@ -721,7 +719,7 @@ Before making any edits, produce a brief impact map:
 
 Give each agent context file **its own row**: when Step 0.7 resolves several, the map must show every file that will be written, not one row standing for all of them.
 
-This gives the user a preview before edits are applied. Include every confirmed supersession target as a `Remove` row, and append the 2.5 verdict table below the map — the folds about to happen and the pairs judged separate are part of the preview.
+This gives the user a preview before edits are applied. Include every confirmed supersession target as a `Remove` row, except one that stays because its replacement is withheld (5.1.1), and append the 2.5 verdict table below the map — the folds about to happen and the pairs judged separate are part of the preview.
 
 Print the map before the first edit, also when the run continues after a reply. A map that appears only in the final report is not a preview.
 
@@ -801,19 +799,21 @@ Each step below **consolidates** into the existing section rather than appending
 8. **Merge Assumptions**: add new assumptions under the `## Assumptions` section (if the main spec lacks one, create it after Success Criteria to match the template's section order); skip any whose content is already recorded in main memory — an exact-content match is always in the 2.5 shortlist (the cap never drops it), so every such skip is backed by a fold verdict. A 2.5 **fold** verdict on an assumption pair means exactly this: keep the existing entry, attach the incoming feature's source ref per the Edit Rules, add no second copy — and count it as folded in the Consolidation numbers. **Number them**: assumptions carry `AS-###` IDs in the main spec, so they can be cited, deduplicated, and superseded like requirements. Do this in two passes, in this order. *First, backfill:* if the section holds assumptions with **no ID at all** (archived by an older version), number those, in their current order, continuing above the highest `AS` ID found in **either** the section or the changelog's retired list — the **Retired IDs are off-limits** rule applies to the `AS` sequence like any other. An assumption that already carries an ID, under `AS` or any other project convention, keeps it; never renumber. Backfilling adds a label and changes nothing else — it is **not** "touching" the entry for the Legacy refs rule, so it never by itself triggers a ref upgrade. *Then, new entries:* each assumption added this run continues above the highest `AS` ID after the backfill, again skipping retired IDs. For the source ref: most feature specs leave assumptions unnumbered, so the ref takes the quoted-phrase rung of the ladder; if the feature spec numbers its assumptions, cite the feature's own ID, as the ladder's first rung requires.
 9. **Close out the `RETIRED:` lines** opened in step 1. Every replacement ID is now settled, so fill in each line's replacement reference (see 5.1.1 step 3). Do not finish 5.1 with a `RETIRED:` line left incomplete.
 
-**Do not fold an incoming item into an entry you flagged in 2.4 as contradicting it.** Add it as a new entry instead, so the contradiction stays visible for the user to resolve rather than being silently merged away. **Entities are the exception**: never materialize a second entry under the same entity name. When the removal for a same-named entity contradiction is not confirmed (or the supersession gate is closed), keep the existing entity entry unchanged and **do not archive the incoming definition**; record the conflict in the changelog's `## Unresolved Contradictions` — naming the entity and citing the incoming definition's source ref, since it has no main-memory entry of its own — and under `## Outstanding Items`, so the next archival of a feature touching that entity raises it again.
+**Do not fold an incoming item into an entry you flagged in 2.4 as contradicting it.** Add it as a new entry instead, so the contradiction stays visible for the user to resolve rather than being silently merged away. **Entities are the exception**: never materialize a second entry under the same entity name. When the removal for a same-named entity contradiction is not confirmed (or the supersession gate is closed), keep the existing entity entry unchanged and **do not archive the incoming definition**; record the conflict in `## Unresolved Contradictions` (5.1.2) — naming the entity and citing the incoming definition's source ref, since it has no main-memory entry of its own — and under `## Outstanding Items`, so the next archival of a feature touching that entity raises it again.
 
-**A third trigger for that same entity closure.** An incoming entity definition can also go un-archived because an unresolved 2.1 **conflict** withheld it, rather than because a supersession was not confirmed or the gate was closed. The closure above applies unchanged in that case too — existing entry kept, incoming definition not archived, pair recorded — for the same reason: a withheld definition leaves no trace in `spec.md`, so nothing would raise it again. When the gate is closed and the record cannot be written, report it as **deferred and unrecorded** exactly as Step 3 prescribes. This changes nothing about content whose conflict the user **cleared** ("not actually a conflict"): that item is no longer conflicting and is archived normally, per Step 3.
-
-**This closure wins over a confirmed removal.** When the user confirmed the removal of an entity but its incoming definition is withheld, do not remove the entity and write no `RETIRED:` line for it. The removal was confirmed to make room for the new definition, and without one the requirements that use the entity would refer to nothing. Record the pair with the ending `incoming definition withheld` (5.4), and say in the report that this confirmed removal was not carried out. This is for entities only: a confirmed removal of any other entry is carried out, and its line closes as `replacement withheld`.
+**A third trigger for that same entity closure.** An incoming entity definition can also go un-archived because an unresolved 2.1 **conflict** withheld it, rather than because a supersession was not confirmed or the gate was closed. The closure above applies unchanged in that case too — existing entry kept, incoming definition not archived, pair recorded — for the same reason: without the record nothing would raise it again. This changes nothing about content whose conflict the user **cleared** ("not actually a conflict"): that item is no longer conflicting and is archived normally, per Step 3.
 
 #### 5.1.1 Apply Confirmed Supersessions
 
 Apply only if the **supersession gate** (defined in Step 3) is open. If it is closed, remove nothing and report the candidates as deferred.
 
-For each supersession candidate **confirmed by the user in Step 3**, except an entity whose incoming definition is withheld (see above):
+**A removal waits while its replacement is withheld.** When the user confirmed the removal of an entry, but every item that would replace it is withheld over an unresolved 2.1 conflict, do not remove the entry and write no `RETIRED:` line. The removal was confirmed to make room for the new item, and without that item the main spec would say nothing about the behavior. This holds for every kind of entry: requirement, story, outcome, assumption or entity. Record the pair with the ending `incoming item withheld` (5.1.2), and say in the report that this confirmed removal was not carried out. When at least one replacing item is archived, or the feature retires the behavior outright, the removal is carried out.
+
+For each other supersession candidate **confirmed by the user in Step 3**:
 
 1. Remove the entry from `.specify/memory/spec.md`. Do not leave a placeholder, strikethrough, or `[Superseded by: ...]` note — the point is that no stale requirement text remains in the file agents load as context.
+
+   **An entity is redefined, not deleted**, when the incoming definition has the same name. A feature often states only the fields it adds or changes, so deleting the whole entry would lose the rest. Remove only the statements that the incoming definition contradicts or explicitly drops, keep everything else with its source refs, and merge the incoming fields with theirs. The line in point 3 then names the entity and what went: `RETIRED: Task (entity, "exactly one owner") (from specs/001-task-manager/spec.md -> "Task") → replaced by Task (entity, redefined). Reason: [one line]`.
 2. **Retire its ID.** It must never be reused or reassigned, even though its number is now unused.
 3. **Open** a line in the feature's changelog entry, immediately, before moving to the next candidate:
    ```
@@ -823,12 +823,12 @@ For each supersession candidate **confirmed by the user in Step 3**, except an e
 
    **Which ID the replacement reference takes.** Whichever main-memory ID the feature's replacing item ends up under once steps 2–8 finish — a **new** ID if it was added as a new entry, or the **existing** entry's ID if it folded into one (earliest ID wins, so that entry keeps its original number). The IDs quoted in Step 2.4 are the *feature's* local numbering and must never appear here — with one exception: a **re-raised pair** already carries main-memory IDs on both sides (2.4 presents it as `FR-012 (main) vs FR-023 (main)`), so when the user confirms removing one side, the surviving main-memory ID **is** the replacement reference, exactly as quoted; the never-quote rule targets feature-local numbering only. Write `→ no replacement` straight away when the feature retires the behavior outright; that case has nothing to wait for.
 
-   A third closure exists for one case: when the replacing item is **withheld** because its 2.1 conflict went unresolved (Step 3), no main-memory ID will ever exist for it on this run, and `no replacement` would be false. Close the line as `→ replacement withheld (unresolved constitution conflict)` and name the pair under `## Outstanding Items`. **This line stays as written**, because 5.4's block is append-only: a later run that archives the item after the conflict is resolved records the replacement in its **own** entry rather than editing this one, and must say in that entry which earlier retirement it completes (`completes the withheld replacement for FR-005`). An audit trail that stays true about what each run knew is worth more than one edited to look tidy.
+   Versions before 1.5.0 removed an entry also when its replacement was withheld, and closed the line as `→ replacement withheld (unresolved constitution conflict)`. Never write this closure in a new line, and leave an old one as it stands, because 5.4's block is append-only. A run that archives the withheld item later records it in its **own** entry and says there which retirement it completes (`completes the withheld replacement for FR-005`).
 
    **5.1 step 9 closes these lines.** Completing a line you opened during this run is part of writing it, not a rewrite; the append-only rule in 5.4 governs lines from *previous* runs. No `<pending>` marker may survive the end of 5.1.
 
    If `changelog.md` has no entry for this feature yet, create it now using the 5.4 template, at the position 5.4 specifies (directly under the `## Merged Features Log` heading); 5.4 will then update that same entry rather than adding a second one.
-4. Scan for references to the retired ID in `.specify/memory/spec.md` itself (cross-references such as "as specified in FR-005" survive the deletion of their target), and in `plan.md`, `constitution.md`, and **each discovered agent context file**. Do not rewrite them — list any dangling references in the Step 6 report.
+4. First delete every line of `## Unresolved Contradictions` that names the retired entry as one of its two sides (5.1.2); the rest of that list is not part of the two scans in this step. Then scan for references to the retired ID in `.specify/memory/spec.md` itself (cross-references such as "as specified in FR-005" survive the deletion of their target), and in `plan.md`, `constitution.md`, and **each discovered agent context file**. Do not rewrite them — list any dangling references in the Step 6 report.
 
    **Also look for prose that describes the retired behavior without naming its ID.** Removing `FR-004` does not remove a plan sentence saying "completed tasks are kept forever", and an ID scan will never find it.
 
@@ -836,7 +836,33 @@ For each supersession candidate **confirmed by the user in Step 3**, except an e
 
    **Report only — never rewrite one**, and say so plainly: this rule produces a pointer for the user, not an edit, because judging that a passage is about the retired behavior is prose judgment that can be wrong. That constrains **this** scan's output and nothing else — where another step edits a passage on its own authority (5.2's scalar conflict branch, or its "reflects the implemented state" rule), that step still governs. Report findings under `## Superseded Requirements`, beside the dangling-reference list. When the bounded look turns up nothing, say **that**, naming what you examined, rather than reporting a bare "none" — an unbounded silence is indistinguishable from not having looked, which is the failure 2.5 exists to prevent.
 
-Candidates the user did not confirm are left untouched, recorded in the top-level `## Unresolved Contradictions` section of the changelog, and reported in Step 6. Never remove an entry without explicit confirmation.
+**When the user removes the newer entry of a re-raised pair**, the removal works the same way, and the older entry is the replacement: `RETIRED: FR-023 (from specs/007-invoice/spec.md -> FR-002) → replaced by FR-012`. If one of the removed entry's source refs names the feature being archived, its files still state the item. Treat that item as already retired for the rest of this run, as 2.0 does on later runs: steps 2 to 8 do not add it again or fold it into another entry, and the report lists it under `## Superseded Requirements`.
+
+Candidates the user did not confirm are left untouched, recorded in `## Unresolved Contradictions` (5.1.2), and reported in Step 6. Never remove an entry without explicit confirmation.
+
+#### 5.1.2 Unresolved Contradictions
+
+Keep one `## Unresolved Contradictions` section as the **last section of `spec.md`**, so that whoever reads the two entries also learns that they contradict each other. Write it after steps 1 to 9, when every ID is settled:
+
+```markdown
+## Unresolved Contradictions
+
+The two entries in each line contradict each other. It is still open which one holds.
+
+- FR-012 vs FR-023 — [one line on how they conflict]. Raised by specs/007-invoice on YYYY-MM-DD; removal not confirmed.
+- FR-006 vs specs/005-shared-ownership/spec.md -> FR-004 — [one line on how they conflict]. Raised by specs/005-shared-ownership on YYYY-MM-DD; incoming item withheld.
+- Task (entity) vs specs/005-shared-ownership/data-model.md -> "Task (extension)" — [one line on how they conflict]. Raised by specs/005-shared-ownership on YYYY-MM-DD; removal not confirmed.
+```
+
+- **Leave the entries as they are.** Put no marker into either one: their text is compared on later runs.
+- **When the incoming side was not archived**, it has no main-memory ID, so name it by its source ref, as in the second and third line. Do the same when the feature retires a behavior and no entry replaces it: the second side is then the feature's statement that retires it.
+- **The entry that was in the main spec first is named first.** A later run proposes that one for removal (2.4).
+- **The last words** are `incoming item withheld` when an unresolved constitution conflict withheld the incoming side and the existing entry stayed, whatever the user said about the removal. Otherwise they are `removal not confirmed`. This holds for every kind of entry.
+- **One line per pair.** When a listed pair is raised again and stays open, insert `; raised again on YYYY-MM-DD, removal not confirmed` (or `, incoming item withheld`) before the final period of its line. Change nothing else in the line, including an older `user declined removal`, and insert nothing when the line already carries this run's date. One exception: when this run archives an incoming side that was named by its source ref, replace that ref with the new main-memory ID.
+- **Delete a line once its contradiction is resolved** — because one side was removed, because the entries no longer conflict, or because a later run completed the replacement. Delete the whole section when no line is left.
+- This is a **working list, not an audit trail**: it is meant to shrink. A change to this section alone needs no Revision note, because each line carries its own dates. Moving an old list does need one (see below).
+
+**A list in `changelog.md`.** Versions before 1.5.0 kept this section at the end of `changelog.md`. When both files are in scope, move it: copy each line whose pair is still open to `spec.md` with its text unchanged, apply the rules above to it there, and delete the section from `changelog.md` (5.4). Do this also when the current feature contradicts nothing. Say in the Revision note of `spec.md` that the list moved here, or that its pairs are resolved, because an earlier note may still name `changelog.md` as its place. When `changelog.md` is out of scope, leave the old list alone, do not add a pair to `spec.md` that the old list already holds, and say under `## Outstanding Items` that a full-scope run will move it.
 
 ### 5.2 Update Main Plan (`.specify/memory/plan.md`)
 
@@ -910,7 +936,7 @@ Four rules keep it narrow:
 
 Create or update `.specify/memory/changelog.md`. A newly created file opens with the title `# Changelog`, followed by the `## Merged Features Log` heading. **One entry per feature**: if this feature already has an entry in the Merged Features Log, update that entry in place rather than appending a second one.
 
-**Newest first.** The Merged Features Log is reverse-chronological: insert a new feature entry **directly under the `## Merged Features Log` heading**, above all earlier entries. Updating an existing entry keeps it where it is, and entries inherited from older versions are never reordered. When you update an entry an older version wrote, bring **that entry's own** header and `**Spec:**` line to the current format (the `archived` label and the file link) — the same touch-to-upgrade principle as legacy refs; entries this run does not touch keep whatever format they have. The `## Unresolved Contradictions` section stays at the end of the file regardless.
+**Newest first.** The Merged Features Log is reverse-chronological: insert a new feature entry **directly under the `## Merged Features Log` heading**, above all earlier entries. Updating an existing entry keeps it where it is, and entries inherited from older versions are never reordered. When you update an entry an older version wrote, bring **that entry's own** header and `**Spec:**` line to the current format (the `archived` label and the file link) — the same touch-to-upgrade principle as legacy refs; entries this run does not touch keep whatever format they have. **Write no `## Unresolved Contradictions` section here.** When an older version left one and `spec.md` is in scope, 5.1.2 has copied its open lines to `spec.md`: delete the section, and nothing else, from this file. When `spec.md` is out of scope, leave it as it is.
 
 The entry's date is the **archival date**, which is why the header says `archived` — a feature is often archived well after its branch merged, and pretending otherwise would misdate the log. The `**Spec:**` line is a relative Markdown link from `.specify/memory/` to the feature's spec file; a file-level link has no heading anchor that can rot. Build it from `FEATURE_ID`: the link text is `<FEATURE_ID>/spec.md` and the target is `../../` + the same, which stays correct at any nesting depth (`../../specs/billing/006-invoice-settings/spec.md`).
 
@@ -940,28 +966,6 @@ Count tasks using the checkbox format: `- [X]` or `- [x]` = completed; `- [ ]` =
 The **Superseded** block is a permanent audit trail of IDs removed from the main spec in 5.1.1, and belongs to the feature entry that removed them. It is **append-only across runs**: once a run has finished, its lines are immutable — never edit, reorder, or prune them. (Completing a line you opened earlier in the *current* run, per 5.1.1 step 3, is part of writing it, not a rewrite.) Omit the block when the feature retired nothing, and never add a line for a removal that did not happen.
 
 Every line starts with the literal marker `RETIRED:` followed by the retired ID, because 5.1's ID rules scan for exactly that marker when collecting IDs that must never be reissued. The rest of the line names a **live** replacement and is deliberately ignored by that scan. The `from` part copies the retired entry's item-level source refs exactly as the entry carried them (`specs/003-billing/spec.md -> FR-003`), because 2.0 matches a later run's incoming items against them; the feature-local ID after the arrow often differs from the retired main-memory ID. If the entry carried several source refs, list them all, separated by `; `; if it carried a legacy ref or none, say so.
-
-#### Unresolved Contradictions (top-level, not per-feature)
-
-Maintain a single `## Unresolved Contradictions` section at the **end of `changelog.md`**, outside the Merged Features Log:
-
-```markdown
-## Unresolved Contradictions
-
-- FR-012 vs FR-023 — [one line on how they conflict]. Raised by specs/007-invoice on YYYY-MM-DD; removal not confirmed.
-```
-
-This is a **working list, not an audit trail**, which is why it is deliberately kept out of the per-feature entries: it is meant to shrink, and resolving an item should never mean editing a past feature's record. Step 2.4 reads this one section on later runs and re-raises each pair while both entries are still present and still conflicting, so an unconfirmed contradiction gets another chance instead of becoming invisible. **One line per pair**: when a listed pair is raised again and its removal is still not confirmed, insert `; raised again on YYYY-MM-DD, removal not confirmed` before the final period of its existing line (for the withheld form below, `; raised again on YYYY-MM-DD, incoming definition withheld`). Change nothing else in that line, including an older `user declined removal`, and insert nothing when the line already carries this run's date. Never add a second line for the same pair.
-
-**When the incoming side was not archived**, it has no main-memory ID, so name it by its source ref:
-
-```markdown
-- Task (entity) vs specs/005-shared-ownership/data-model.md -> "Task (extension)" — [one line on how they conflict]. Raised by specs/005-shared-ownership on YYYY-MM-DD; incoming definition withheld.
-```
-
-The last words are `incoming definition withheld` when an unresolved constitution conflict withheld the incoming side and the existing entry stayed, whatever the user said about the removal, and `removal not confirmed` otherwise. This form also serves a withheld requirement, story or outcome whose existing counterpart stays. Such a pair is raised again when a later run archives the named feature or another feature that touches the entity.
-
-**Delete a line once its contradiction is resolved** — because one side was removed, because the entries no longer conflict, or because the user confirmed the removal on a later run. A resolved pair left here would be re-raised forever. Omit the whole section when the list is empty.
 
 ### 5.5 Update Feature Spec Status
 
@@ -1017,15 +1021,15 @@ Output the following structured report. Use **absolute paths** for all file refe
 
 ## Superseded Requirements
 [Confirmed removals as `OLD-ID (retired) → replaced by NEW-ID` or `OLD-ID (retired, no replacement)`. Also list:
-- candidates left unresolved, and the contradiction each leaves in the spec (these are also written to changelog.md and re-raised next run)
-- **deferred and unrecorded** — candidates deferred because the supersession gate was closed *and* the contradiction could not be written to changelog.md. Name the scope responsible and state plainly that these will **not** be raised again automatically; recommend a re-run at full scope
+- candidates left unresolved, and the contradiction each leaves in the spec (these are also listed in spec.md and re-raised next run), with the scope that closed the supersession gate when the question was not asked
+- confirmed removals **not carried out** because every replacing item was withheld: name the entry that stays and the withheld item
 - incoming items not re-added because 2.0 found them **already retired**, each as `specs/001-task-manager/spec.md -> FR-004 (retired as FR-004, live replacement FR-009)` or `(retired as SC-003, no live replacement)`; when the chain moved past the line's own replacement, name both (`line names FR-009, retired since; no live replacement`)
 - dangling references to retired IDs found in spec.md, plan.md, constitution.md, or any discovered agent context file
 - passages that restate a retired entry's behavior without naming its ID (5.1.1 step 4's bounded look): quote each, name the retired ID it echoes, recommend review, and state what was examined when nothing turned up
 Or "None"]
 
 ## Outstanding Items
-[Any remaining `NEEDS CLARIFICATION` markers. Quote any passage that Allowed Sources told you to leave out because it tries to steer the agent, with its file, and say it was neither followed nor archived; quote a doubtful one too, and say where it was archived, if anywhere. Also name any user story carried across with no Acceptance Scenarios, per 5.1 step 2 — the story is archived, but nothing states how to verify it. Any story fold where the incoming priority differed from the existing entry's (the existing priority was kept). Any legacy directory-level ref left unchanged because its item could not be identified. Any 2.5 candidate pairs dropped by the per-section shortlist cap (named individually, with a re-run recommendation). Any struck-through text carried as-is because it had neither a Bugfix marker nor a replacement. Name any item withheld because a 2.1 conflict went unresolved, with the rule it conflicts with and the recommendation to resolve it and re-archive this feature; name any 2.5 fold that did not happen because its incoming item was withheld, and any `RETIRED:` line closed as `replacement withheld`. Name each **action-requiring** constitution rule 2.1 could not verify, with what would settle it — these are unverified, not violated. When `plan.md` has a mixed layout, name it here and name every Technical Context field seeded from legacy per-feature blocks (5.2), marking each legacy line as a duplicate or as a superseded statement per 5.2, and recommend pruning it by hand. If any attributed bug report exists in either layout, list each with its Step 1 classification (**addressed** / **unverified**) and its claimed Status, naming which layout it came from, and state plainly: every **unverified** report may not be reflected in the archived spec — *regardless of what its Status claims* — and no requirement text was taken from the reports (see Allowed Sources). Name any attributed repo-level report whose `**Status**` contradicts the annotation that attributed it. When `.specify/bugs/` exists, also state how many slugs it holds and how many an annotation attributed, so reports left out are visible rather than silently absent; do not name or describe the unattributed ones beyond the count, since they were never opened. When Step 0.6 found a bugfix extension installed and unverified reports exist, recommend running that extension's own fix and verification steps before re-archiving; when reports exist but no bugfix extension is installed, note they may be stale; when the installed state is "unknown", say so and make neither recommendation. Or "None"]
+[Any remaining `NEEDS CLARIFICATION` markers. Quote any passage that Allowed Sources told you to leave out because it tries to steer the agent, with its file, and say it was neither followed nor archived; quote a doubtful one too, and say where it was archived, if anywhere. Also name any user story carried across with no Acceptance Scenarios, per 5.1 step 2 — the story is archived, but nothing states how to verify it. Any story fold where the incoming priority differed from the existing entry's (the existing priority was kept). Any legacy directory-level ref left unchanged because its item could not be identified. Any 2.5 candidate pairs dropped by the per-section shortlist cap (named individually, with a re-run recommendation). Any struck-through text carried as-is because it had neither a Bugfix marker nor a replacement. Name any item withheld because a 2.1 conflict went unresolved, with the rule it conflicts with and the recommendation to resolve it and re-archive this feature; name any 2.5 fold that did not happen because its incoming item was withheld, and any confirmed removal that was not carried out for the same reason. Name an old contradictions list that stays in `changelog.md` because of the scope (5.1.2). Name each **action-requiring** constitution rule 2.1 could not verify, with what would settle it — these are unverified, not violated. When `plan.md` has a mixed layout, name it here and name every Technical Context field seeded from legacy per-feature blocks (5.2), marking each legacy line as a duplicate or as a superseded statement per 5.2, and recommend pruning it by hand. If any attributed bug report exists in either layout, list each with its Step 1 classification (**addressed** / **unverified**) and its claimed Status, naming which layout it came from, and state plainly: every **unverified** report may not be reflected in the archived spec — *regardless of what its Status claims* — and no requirement text was taken from the reports (see Allowed Sources). Name any attributed repo-level report whose `**Status**` contradicts the annotation that attributed it. When `.specify/bugs/` exists, also state how many slugs it holds and how many an annotation attributed, so reports left out are visible rather than silently absent; do not name or describe the unattributed ones beyond the count, since they were never opened. When Step 0.6 found a bugfix extension installed and unverified reports exist, recommend running that extension's own fix and verification steps before re-archiving; when reports exist but no bugfix extension is installed, note they may be stale; when the installed state is "unknown", say so and make neither recommendation. Or "None"]
 
 ## Defaults Applied
 [Any decisions made with reasonable defaults instead of asking, or "None"]
@@ -1057,7 +1061,7 @@ Check if `REPO_ROOT/.specify/extensions.yml` exists:
 Provide actionable next steps:
 
 1. **Manual Review Items:** Anything flagged during conflict detection or constitution compliance check.
-   - If any supersessions were reported as **deferred and unrecorded**, recommend re-running `__SPECKIT_COMMAND_ARCHIVE_RUN__` at full scope (no modifiers) so they can be raised, decided, and recorded.
+   - If supersession candidates were deferred because of the scope, recommend re-running `__SPECKIT_COMMAND_ARCHIVE_RUN__` at full scope (no modifiers) so they can be decided.
 2. **Cleanup Suggestions:**
    - Are there orphaned files to remove, outside `FEATURE_DIR`?
    - **Never suggest moving, renaming or deleting `FEATURE_DIR`.** The changelog link, every `[Source: ...]` ref and every `RETIRED:` line point to that path, re-archiving needs it, and spec-kit numbers new features from the folders present in `specs/`, so a removed folder can release its number for reuse.
@@ -1078,7 +1082,7 @@ Provide actionable next steps:
 - Folding matches the 2.5 verdict table exactly, and the report's Consolidation section carries the examined/folded counts when 2.5 ran (a skipped 2.5 reports its skip reason instead).
 - All non-conflicting feature content merged into main memory artifacts.
 - Feature content folded into existing entries where the 2.5 verdict table judged them equivalent, each carrying item-level source refs; any pairs the shortlist cap dropped are named in the report. No pre-existing entry merged into another.
-- Confirmed supersessions applied, their IDs retired, and one `RETIRED:` line opened at removal and closed out by 5.1 step 9 — none left `<pending>`. No item that 2.0 found already retired was re-added. Unresolved contradictions recorded in the top-level changelog section so the next run re-raises them, or reported as "deferred and unrecorded" when scope prevented that. Nothing removed without explicit confirmation.
+- Confirmed supersessions applied, their IDs retired, and one `RETIRED:` line opened at removal and closed out by 5.1 step 9 — none left `<pending>`. No item that 2.0 found already retired was re-added, and no item whose entry the user removed on this run. No entry removed while every item that would replace it is withheld. Unresolved contradictions listed in the last section of `spec.md`, one line per pair, and no such list left in `changelog.md` when both files were in scope. Nothing removed without explicit confirmation.
 - Constitution compliance verified for all merged content, and every 2.1 finding reported with its disposition — conflicts resolved in Step 3 or the conflicting item withheld and reported, unmet obligations asked and recorded with no content withheld over one, action-requiring rules reported as unverified rather than flagged (a feature statement admitting the action was skipped is an ordinary conflict, not an exception to this), and no missing statement written by this command into any artifact.
 - Legacy per-feature blocks left unmodified, and every shared Technical Context field written beside them composed from each contributing feature whose value survived, with one source ref per surviving contributor — a feature counts as surviving while **any** of its contributions to that field remain, so a ref goes only when all of them are gone (a value dropped as the losing side of a scalar conflict is named in the report instead, and a legacy line carrying no ref contributes its value without one).
 - Nothing written before every required question had a reply, and nothing at all in a dry run or a paused one.

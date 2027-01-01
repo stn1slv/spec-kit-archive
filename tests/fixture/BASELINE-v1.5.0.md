@@ -1,6 +1,6 @@
 # Baseline: v1.5.0 against the fixture (in progress)
 
-v1.5.0 is not released. This file covers the first part of it: stopping without an answer, `--dry-run`, and two rules that were unclear. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
+v1.5.0 is not released. This file covers two parts of it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
 
 ## Round 9
 
@@ -46,7 +46,7 @@ Two command texts were tested. The first runs named unclear places, the text was
 
 None of them changed a result, and none is fixed here.
 
-- When a requirement is removed and its replacement is withheld, the main spec has no rule for that behaviour. Entities are now protected from this, requirements are not. Both N runs named it.
+- When a requirement is removed and its replacement is withheld, the main spec has no rule for that behaviour. Entities are now protected from this, requirements are not. Both N runs named it. (Fixed in round 10.)
 - A value dropped by the user's decision still stands in the feature's own plan. Archiving that feature again may ask the same question, and the run then stops for it.
 - 2.4 does not say whether an outcome that only measures a retired behaviour is a candidate. All agents proposed `SC-005` and explained the doubt.
 - 2.4 has two shortcuts for whole or partial replacement that can disagree, and 2.5 sends a partial contradiction to 2.4, which does not accept it.
@@ -59,3 +59,68 @@ None of them changed a result, and none is fixed here.
 - U2, U3, D2, J2 and S1 were not repeated on the corrected text.
 - One run per case and text.
 - No run used a tool that puts questions to the user inside a turn.
+
+## Round 10
+
+Expectations were registered and pushed before the runs of each part: round 10 in `6324e9d`, round 10b in `34b66c6`, round 10c in `70b70d8`. The procedure is that of round 9. Each part found something, the text was corrected, and the cases closest to the correction were run again on fresh copies.
+
+| Text | SHA-256 prefix of `commands/archive.md` |
+|---|---|
+| First (round 10) | `3a66d022de870c3c` |
+| Second (round 10b) | `e7446f875f58edd5` |
+| Third (round 10c) | `66a0d22df7664298` |
+
+`git status` was clean at every stop, in all runs.
+
+| Case | 10 | 10b | 10c | End result |
+|---|---|---|---|---|
+| Ctl | Pass | Pass | Pass | As registered, no contradictions list in any file |
+| E | Pass | Pass | Pass | The list is the last section of `spec.md`, three pairs, none in `changelog.md` |
+| N, the conflict stays unresolved | Pass | Pass | not run | `FR-006` and `Task` stay although both removals were confirmed, no `RETIRED:` line, both pairs end in `incoming item withheld` |
+| N3, the conflict is cleared later | **Fail** | Pass | not run | `FR-006` retired, `Task` redefined with all its other fields, the list is gone |
+| S6, an old list, nothing confirmed | Pass | Pass | not run | Both lines moved with their text, one addition each, one revision note about the move |
+| O1, `--spec-only` | Pass | not run | not run | Only `spec.md` changed, two pairs recorded |
+| O2, `--spec-only` with an old list | Pass | not run | not run | No file changed |
+| O3, an old list, both removals confirmed | Pass | Pass | Pass | `User Story 5` and `FR-008` retired, the list is gone from both files |
+| O4, the old entry wins | not run | not run | Pass | `User Story 7` and `FR-011` retired and not added again, `User Story 5` and `FR-008` unchanged, the list is gone |
+| Frank chain, nothing decided | Pass | not run | not run | All six old lines moved unchanged, `FR-008` against `FR-029` among them |
+| Frank chain, one pair decided | Pass | not run | not run | `FR-008` retired and its line gone, the other five stay |
+
+`check_memory.py` reported 0 errors for every result. Warnings appeared only where they are expected: 1 for N (`item-not-cited`, the withheld items) and 1 for O2 (`old-contradictions-list`).
+
+### What the runs found
+
+- **N3 lost data.** The feature states only `co_owner_ids` for `Task`. The user confirmed the replacement, and the command removed the whole old entry: title, description, deadline, status and `reminder_sent_at` were gone. This defect is older than round 10, and N3 is the first case that reaches it. An entity is now redefined and not deleted. In round 10b `Task` kept all its other fields and both old source refs.
+- **An old revision note pointed to the wrong file** after the list had moved. The move now has a revision note of its own.
+- **Which entry of a listed pair goes** was not stated, so some agents offered both directions and others one. The older entry is now the one proposed.
+- **A removed newer entry could come back in the same run**, because the feature's files still hold the item. Agents named this in round 10b. Case O4 covers it.
+
+### Deviation
+
+In the Ctl run of round 10b the agent printed both bug reports in full, although the command allows only their header fields and the root-cause section. It reported this itself. Nothing from the other sections is in the archive.
+
+### Unclear places that remain
+
+None of them changed a result, and none is fixed here.
+
+- 2.4 does not say whether an outcome that only measures a retired behaviour is a candidate. In E the agents proposed `SC-005`; in S6 and O3 they only named it in the question.
+- The two shortcuts of 2.4 for whole or partial replacement can disagree, and 2.5 sends a partial contradiction to 2.4, which does not accept it. A partial contradiction is recorded only in the report.
+- 2.5 does not say whether a feature's own earlier copy counts as `folded` when it is archived again.
+- "Keep both entries on purpose" is not a possible answer, so such a pair is raised on every run that concerns it.
+- On the first archival of a feature, the user cannot choose to leave an incoming item out. They can only remove it on a later run.
+- When a conflict between two plan values stays open and the field needs no edit, the text asks for a revision note and also forbids one.
+- The changelog entry does not say that items were withheld. Only the revision notes and the report do.
+- 5.1.1 says to report plan text about a retired behaviour and not to rewrite it, while 5.2 says that the plan reflects the implemented state. All agents only reported it.
+- The options table of the supersession question has no row for removing the newer entry. The agents added one or put it under Custom.
+- No step says where key decisions from `research.md` go.
+- The impact map is printed before the first edit, but a user who sees only the last message does not see it in time.
+
+### A departure from the registered replies
+
+In O3 of round 10b the registered reply "Confirm every removal the command proposes" had no clear meaning, because the question offered both directions. The reply sent was "option A, without SC-005". In round 10c the question proposes the older entries, and the registered reply was sent unchanged.
+
+### Limits
+
+- One model family. One run per case and text.
+- O1, O2 and both frank-chain runs were done on the first text only. N, N3 and S6 were not repeated on the third.
+- The cases of round 9 that are not in the table were not repeated.
