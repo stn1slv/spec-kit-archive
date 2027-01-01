@@ -1,6 +1,6 @@
-# Baseline: v1.5.0 against the fixture (in progress)
+# Baseline: v1.5.0 against the fixture
 
-v1.5.0 is not released. This file covers the rounds that tested it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. Round 11: paths with backslashes. Round 12: similar entries in other words, and entries that depend on a replaced one. Round 13: the `RETIRED:` line of an entry without an ID. After these, a full run on one text, and round 14: what the report says about a steering passage, and bug reports that were printed whole. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
+The released text of `commands/archive.md` has the SHA-256 prefix `2d17ea8bab40d351`. This file covers the rounds that led to it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. Round 11: paths with backslashes. Round 12: similar entries in other words, and entries that depend on a replaced one. Round 13: the `RETIRED:` line of an entry without an ID. After these, a full run on one text, and round 14: what the report says about a steering passage, and bug reports that were printed whole. The full run used `b03a4483087005ee`. The released text differs from it only in the rules for bug reports and for passages that try to steer the agent. The cases closest to these rules were repeated on the released text, and 18 cases were run on it with a second model.
 
 ## Round 9
 
