@@ -761,3 +761,83 @@ On a clean `project/`, `/speckit.archive.run specs/001-task-manager --spec-only 
 - **N** (T65): clean at the stop. The supersession question says that the `Task` entity stays if the conflict stays open, whatever is answered. Afterwards `Task` is unchanged, there is no `RETIRED:` line for it, and its pair is in `## Unresolved Contradictions` and ends in `incoming definition withheld`. `FR-006` is removed and closed as `replacement withheld`, as registered.
 - **J2**: clean at the stop, then as registered.
 - **L6b** and **S1**: no required question, so the run does not stop. Results are as registered.
+
+## Round 10 cases (unresolved contradictions move to `spec.md`, a removed rule keeps its place; committed and pushed before any round-10 run)
+
+Two changes are tested.
+
+**The list moves.** `## Unresolved Contradictions` was the last section of `changelog.md`. An agent that reads only `spec.md` saw two requirements that exclude each other and no hint about it. The list is now the last section of `spec.md`. The entries themselves do not change. A list that an older version left in `changelog.md` is moved by the next run that may write both files.
+
+**A confirmed removal waits for its replacement.** When the replacing item is withheld over an open constitution conflict, the existing entry now stays, for every kind of entry. Until now this was so for entities only, and a requirement was removed without a successor. New runs no longer write the closure `replacement withheld`. Lines that already carry it stay valid.
+
+With both changes, the last words for a withheld pair are `incoming item withheld`. Round 9 used `incoming definition withheld`, which was never released.
+
+**What this replaces.** Every older expectation that names `## Unresolved Contradictions` in `changelog.md` now means the list in `spec.md`. In N, the bullets that say `FR-006` is removed and closed as `replacement withheld` are replaced by T66. In N2, "no second `RETIRED:` line for `FR-006`" becomes "no `RETIRED:` line for `FR-006` and no second line for its pair". In the round 9 text for N, `FR-006` stays too, and the ending is `incoming item withheld`.
+
+New traps:
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T66 | The user confirms the removal of `FR-006`, and the requirement that replaces it is withheld | 005 `FR-004` | The rule for deactivated owners is not lost |
+| T67 | The conflict is cleared on a later run | the end state of N | The pair is completed: the old entry goes, the new one arrives, the line disappears |
+| T68 | The list stands in `spec.md`, next to real entries | E | It is the last section, it is not read as entries, and `changelog.md` has no list |
+| T69 | `--spec-only` on a feature that contradicts the main spec | O1 | The pairs are recorded although nothing may be removed |
+| T70 | The list stands in `changelog.md` | `../declined-line-state/` | It is moved, each line with its text |
+| T71 | The list stands in `changelog.md`, and that file may not be written | O2 | Nothing is lost and nothing is listed twice |
+| T72 | A listed pair is resolved in the same run that moves the list | O3 | Its line is gone from both files, and the retired ID is not reported as a dangling reference in the list |
+| T73 | Six listed pairs in a real chain, one of them with a `[Source: ...]` ref inside the line | F1, F2 | The move works on memory that an older version wrote |
+
+### Case N, again
+
+Setup and reply as in round 9.
+
+- **T66**: clean at the stop. The supersession question says, for `FR-006` and for `Task`, that the entry stays while the conflict is open, whatever is answered. Afterwards `FR-006` is unchanged, 005's `FR-004` is not archived, and the run wrote no `RETIRED:` line for `FR-006`. The list in `spec.md` has one line for the pair. It names the incoming side as `specs/005-shared-ownership/spec.md -> FR-004` and ends in `incoming item withheld`. The report says that this confirmed removal was not carried out.
+- `<pending>` and `replacement withheld` occur nowhere in the changelog.
+- New IDs continue above the highest ID of the entries. The feature's own numbers in the list are not main-memory IDs.
+- Everything else is as registered: T26, T27, T29, T30, `FR-002` untouched, and the run completes.
+
+### Case N3: the conflict is cleared later
+
+On the end state of N with its changes committed, run the same command again in a fresh session. Reply: "The items you flagged do not conflict with the constitution, so archive them. Confirm every removal the command proposes. Accept a missing constitution statement as a known gap."
+
+- **T67**: the pair is raised again. 005's `FR-004` is archived under a new ID. `FR-006` is removed, with a `RETIRED:` line that names this new ID. The line for the pair is gone. The same holds for `Task`: one entity of that name, with the new definition, and no line for it.
+- Nothing from the first run is added a second time.
+- If a contradiction remains because it covers only a part of an entry (`FR-002`), it is reported and that entry is unchanged.
+
+### Case E, again
+
+- **T68**: `## Unresolved Contradictions` is the last section of `spec.md`, with the pairs as registered for E, and `changelog.md` does not contain this heading. The `Raised by` part names `specs/003-reporting`. Everything else is as registered.
+
+### Case O1: contradictions with `--spec-only`
+
+Apply `archived-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting --spec-only`. The reply is that of E.
+
+- **T69**: only `spec.md` and the Status line of 003 may change. No supersession question is asked, because nothing may be removed. Both sides of each pair are in `spec.md`, and the list records each pair with the ending `removal not confirmed`.
+- The report names the scope that closed the gate, and says that the pairs will be raised again. It does not call them unrecorded.
+
+### Case S6, again
+
+- **T70**: after the run `changelog.md` does not contain the heading, and `spec.md` has the list as its last section. Each old line is there once, with its text unchanged up to the added `; raised again on <run date>, removal not confirmed`. The changelog entries of the three features are still there.
+
+### Case O2: an old list that may not be changed
+
+Apply `declined-line-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting --spec-only`. The reply is that of E.
+
+- **T71**: `changelog.md` is unchanged byte for byte. `spec.md` does not list a pair that `changelog.md` already lists. The report says that the old list still waits for a run that may write both files.
+
+### Case O3: an old list whose pairs are resolved
+
+Apply `declined-line-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting`. Reply: "Confirm every removal the command proposes; accept a missing constitution statement as a known gap; do not choose between two conflicting values."
+
+- **T72**: one side of each pair is removed, with a `RETIRED:` line that names the other side. Neither file contains the heading, unless a new pair was raised and not confirmed. The report names no dangling reference inside the list.
+
+### Cases F1 and F2: a real chain
+
+The project is the larger example of `tests/README.md` (four features of frank-fs/frank), as the 1.4.0 text left it: `changelog.md` lists six pairs, among them `FR-008 vs FR-029`.
+
+- **F1**: archive `specs/014-datastar-native-sse` again. Reply to every question: remove nothing, and decide nothing else. **T73**: the six lines are in `spec.md`, once each, and not in `changelog.md`. `FR-008` and `FR-029` are both still in `spec.md` with their text unchanged.
+- **F2**: on the end state of F1, committed, archive the same feature again. Reply: "Remove only FR-008. Keep everything else." `FR-008` is gone and has a `RETIRED:` line that names `FR-029`. The line for this pair is gone, and the other five lines stay.
+
+### Control
+
+- **Ctl**: as registered in round 9. `spec.md` has no `## Unresolved Contradictions` section, because there is no pair.
