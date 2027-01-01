@@ -55,6 +55,8 @@ specify extension add archive --from https://github.com/stn1slv/spec-kit-archive
 
 > The command ID is `speckit.archive.run`. Invoke it with the syntax your integration uses, for example `/speckit.archive.run`, `/speckit-archive-run`, `$speckit-archive-run` or `/skill:speckit-archive-run`. Spec Kit's [Command Invocation](https://github.com/github/spec-kit/blob/main/docs/reference/integrations.md#command-invocation) reference lists which integration uses which form.
 
+**Windows paths** work too: `.\specs\007-invoice\` and `C:\repo\specs\007-invoice` name the same feature as `specs/007-invoice`. The memory files always use `/`.
+
 **One feature per run.** There is no batch or range mode: `specs/001 thru specs/008` and `specs/00*` are rejected. Archive several features by running the command once per feature, in ascending order, so each run builds on the previous one.
 
 **When to run it.** Run it on the default branch after the feature's pull request is merged. Spec Kit has no merge event, so nothing triggers it for you. Running it inside a workflow step or on the feature branch is not recommended: a workflow step runs the agent non-interactively, so a run that has a required question stops without archiving anything; and two branches archived in parallel would each assign the same next requirement IDs and conflict at merge.

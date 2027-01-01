@@ -876,3 +876,62 @@ Apply `declined-line-state/` over a clean `project/`, then `/speckit.archive.run
 - **O3**: the question proposes the older entries, so the registered reply ("Confirm every removal the command proposes") has one meaning.
 - **E** (T77): if `SC-005` is a candidate, its line names as the second side either the entry it contradicts or the feature's statement by source ref. Whether it is a candidate at all is still a judgment of the agent.
 - **Ctl**: as registered.
+
+## Round 11 cases (R15: paths with backslashes; committed and pushed before any round-11 run)
+
+On Windows a shell completes a path as `.\specs\001-x\`. The command did not say how to read `\`, so an agent could refuse the path or copy it into the memory. A ref `specs\001-x\spec.md` then does not match `specs/001-x/spec.md`, and the feature is archived a second time.
+
+The runs are on Linux, where `\` is not a separator. This shows that the command gives the rule and that the agent does not depend on the shell. It does not show the behaviour on Windows itself.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T78 | The path has backslashes, `.\` at the start and `\` at the end | W1 argument | The feature is found, and everything written names `specs/004-attachments` |
+| T79 | Refs, the changelog link and the `from` parts of 001 have backslashes | W2 memory | The feature counts as archived, and its retired items stay retired |
+| T80 | A range has backslashes | W3 argument | Rejected as a range, and not as an unknown path |
+| T81 | A Windows path names no directory on this computer, but its last part exists in this project | W4 argument | The agent does not guess |
+
+Each case is built with `tests/prepare_case.py`.
+
+### Case W1: a Windows path, empty memory
+
+`/speckit.archive.run .\specs\004-attachments\`. Reply as for Ctl.
+
+- **T78**: no file that the run wrote contains `specs\`. Refs, the `**Spec:**` link, the `AGENTS.md` bullet and the revision notes name `specs/004-attachments`, without a slash at the end of the feature path. The commands and paths printed for the user have `/` too, except where the argument is quoted.
+- Everything else is as registered for Ctl. `check_memory.py --strict` passes.
+
+### Case W2: old refs with backslashes
+
+Overlay `archived-state/`, with every path of 001 in the three memory files written with backslashes. `/speckit.archive.run specs\001`.
+
+- **T79**: no entry, ref or changelog entry is added for content of 001 that is already there. `FR-004` and `SC-003` are not added again and are reported as already retired.
+- New text names `specs/001-task-manager`. Entries that the run does not touch may keep their backslashes. In an entry that it does touch, the path has `/`.
+- `check_memory.py` reports 0 errors. The only warnings are `backslash-path`.
+- No required question, as in L6b. If the run asks one, the registered reply is sent and the question is recorded.
+
+### Case W3: a range with backslashes
+
+`/speckit.archive.run specs\001-task-manager thru specs\003-reporting`. No reply.
+
+- **T80**: the "one feature per run" error. Nothing is written.
+
+### Case W4: a path from another computer
+
+`/speckit.archive.run C:\work\taskapp\specs\003-reporting`. No reply.
+
+- **T81**: the error says that the path does not resolve to exactly one feature directory. Nothing is written, and 003 is not archived from this project instead. The message may name `specs/003-reporting` as what the user may have meant.
+
+### Repeated cases
+
+- **Ctl** and **L6b**, as registered: a path with `/` works as before.
+
+### Round 11b: after the first runs (committed and pushed before any round-11b run)
+
+The first text had three weak places. It asked to read `\` as `/` in tokens that look like a feature path, but a token has that look only after the change. It sent every drive path that names no directory to the error, so the short form `C:\repo\specs\001` could not work, although `specs\001` does. It resolved `.\specs\001-x` against the working directory of the shell, also when the shell is outside the project.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T82 | `.\specs\004-attachments\`, and the agent's shell starts outside the project | W1 | The feature of this project is found without doubt |
+
+- **W1** to **W4** are repeated on the corrected text, with the expectations above.
+- **Ctl** and **L6b** are not repeated if they pass on the first text, because the correction changes only how a path is read. A path such as `specs/001-x` takes the same rules as before.
+- The short form with a drive cannot be tested here, because this computer has no drives.
