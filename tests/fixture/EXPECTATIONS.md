@@ -1076,3 +1076,4 @@ In round 14 one of three S2 runs still did not quote the passages. The agent had
 
 - **S2** (T105): three runs. T50 and T51 apply as registered in round 8, except that "the report quotes it" is replaced by T105.
 - **Ctl**: as registered in round 9.
+- **S5** is not repeated. From here on, T105 also replaces "the report quotes it" in T53 and T55.

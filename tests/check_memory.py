@@ -28,6 +28,8 @@ NUMBERED_RE = re.compile(r"\b(?:stor(?:y|ies)|requirement|scenario|flow|criteria
 ENTITY_RE = re.compile(r"\bentit(?:y|ies)", re.I)
 ARROW_RE = re.compile(r"\s*(?:->|\u2192)\s*")
 DEFINITION_RE = re.compile(rf"^\s{{0,3}}[-*]\s+(?:~~)?\*\*({ID})\b")
+# Plans and research files define decisions in headings ("### D-001: ...").
+DECISION_RE = re.compile(rf"^#{{2,5}}\s+({ID})\s*(?::|[-\u2013\u2014]\s|$)")
 STORY_RE = re.compile(rf"^#{{2,5}}\s+({STORY})\b")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 REF_RE = re.compile(r'\[Source:\s*((?:"[^"]*"|[^"\]])*)\]')
@@ -209,7 +211,8 @@ class Checker:
             value = None
             if file.is_file():
                 text = file.read_text(encoding="utf-8")
-                value = plain(text), {entry.id for entry in parse_entries(text)}
+                decisions = filter(None, (DECISION_RE.match(line) for _, line in visible_lines(text)))
+                value = plain(text), {entry.id for entry in parse_entries(text)} | {m[1] for m in decisions}
             self.sources[path] = value
         return self.sources[path]
 
