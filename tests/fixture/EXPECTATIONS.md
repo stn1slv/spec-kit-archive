@@ -1020,3 +1020,18 @@ A reviewer with a fresh context read the change and ran three cases of its own. 
 - **K2** (T95 to T97): `/speckit.archive.run specs/006-reminder-rules` on `archived-state/` and `reminder-rules-state/`. `User Story 5`, `FR-008`, `FR-010`, `SC-005` and `SC-006` go, each with its own `RETIRED:` line. `Notification` keeps its type and its send time, loses the delivered flag and gains `state`. 006's `User Story 1` is folded into `User Story 4` or is a new story. Both are accepted.
 - **E**, **O3**, **O4** and **X1** are repeated with the expectations of rounds 12 and 12b. In X1, both scenarios are still word for word, because they name no ID.
 - `check_memory.py --strict` passes for every result.
+
+## Round 13 cases (the `RETIRED:` line of an entry without an ID; committed and pushed before any round-13 run)
+
+Round 12c showed two gaps in the `RETIRED:` line. An edge case has no ID, and each agent chose its own form for it. And `SC-007`, which only measured a retired behavior, had "no replacement" in K3 and "replaced by FR-008" in K1b.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T98 | A retired entry without an ID | the new edge case of `../newer-dependents-state/` | The line starts with the opening words of the entry in quotes and its kind: `RETIRED: "A task is completed between the daily run" (edge case) (from ...)`. The list of contradictions names it the same way |
+| T99 | The entry depended on something that an earlier run retired | `SC-007` and the edge case in K1b | Both lines say `no replacement`, as in K3. `FR-008` is not their replacement, because it states no delivery time and no rule for a completed task |
+| T100 | The next run after the removal of an entry without an ID | the result of K3 | 2.0 finds the edge case by the phrase in the `from` part, and does not add it again |
+
+- **K1** and **K3** are repeated with the expectations of round 12c, and T98.
+- **K1b** is repeated on the new result of K1, with the expectations of round 12c, and T98 and T99.
+- **K3b** (T100): `/speckit.archive.run specs/003-reporting` on the finished and committed result of K3. Reply: "Remove nothing", with the usual rest. `User Story 7`, `FR-011`, `SC-007` and the edge case do not come back, the report lists 003's `User Story 2`, `FR-002`, `SC-002` and the edge case as already retired, and no question is asked about them. `spec.md` and the `RETIRED:` lines do not change.
+- `check_memory.py --strict` passes for every result.
