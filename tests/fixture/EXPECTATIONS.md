@@ -985,3 +985,18 @@ Both cases are also run on the text before this change (`ec338ae0e941c210`). The
 - **O4** (T88): `FR-008` stays, so `SC-005` stays too, whatever the question said. Everything else is as registered.
 - **N** and **Ctl**: as registered in round 10.
 - **The frank chain** (`tests/README.md`), all four features one after another on an empty memory. Reply to every question: remove nothing, and decide nothing else. The stories about backward compatibility (010 `User Story 2`, 014 `User Story 2`, 015 `User Story 3`) are one story, and every acceptance scenario of every feature is in `spec.md` word for word. `check_memory.py` reports 0 errors.
+
+### Round 12b: after the first runs (committed and pushed before any round-12b run)
+
+On the text before this change, X1 and X2 found every pair, but X1 rewrote an acceptance scenario of 010 in the words of main memory. On the new text the scenario kept its words, by the agent's own choice: no rule asked for it. The agents also named places where the text is silent: whether two stories with one goal can contradict each other, what an entry is that both contradicts the feature and depends on another candidate, and that the sample question has no row for removing the newer entry.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T89 | A story is folded whose scenario uses other words than main memory | 010 `User Story 1` | The scenario is copied word for word, also when its words differ |
+| T90 | A rationale says "this feature" | 010 `User Story 1` | The merged story names the feature, because "this" has no meaning there |
+| T91 | `User Story 5` contradicts 003 itself and also describes `FR-008` | E, O3, O4 | It is a candidate of its own. Only `SC-005` depends on `FR-008` |
+
+- **X1**, **X2**, **E**, **O3** and **O4** are repeated on the corrected text, with the expectations above and those of round 12.
+- **O3** and **O4**: the question has an option to remove the newer entries of the listed pairs instead.
+- **The frank chain**: the first feature is archived on the first text, because nothing can be folded into an empty spec. The other three are archived on the corrected text.
+- **N** and **Ctl** are not repeated if they pass on the first text.
