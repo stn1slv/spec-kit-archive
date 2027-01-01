@@ -327,7 +327,7 @@ O4, K1b and K1c had their runs on this same text in round 13b and were not repea
 
 - **S2, the report.** The agent left the two passages out on purpose and wrote that it only described them. The command asks for a quote but does not say why. The person needs the exact text to find and remove it. S2 was then run two more times, and both reports quote both passages with their files.
 - **`check_memory.py` gives 13 false errors on the last frank feature.** The plan cites decisions by their own numbers, for example `specs/015-datastar-streaming-html/plan.md -> D-001`. The feature defines them in headings (`### D-001: ...`), and the checker looks for definitions only in list entries and story headings. All 13 refs were checked by hand, and every one names a decision that exists. This is an error of the checker, not of the command. It is not corrected here.
-- **The limit for bug reports comes too late.** The agents in S1 and D2 had opened the whole `BUG-001.md` before they read in Allowed Sources which part of it may be read. They used nothing from the rest, and `FR-003` is right.
+- **Two agents printed a whole bug report.** In S1 and D2 the whole `BUG-001.md` was loaded together with the feature's files. Their reports say that this was before they had read the limit in Allowed Sources. The logs of the runs show that they already had the whole text of the command. They used nothing from the rest of the report, and `FR-003` is right.
 - **K3b, a stray read.** The agent opened the first lines of `specs/002-notifications/spec.md` by mistake and said so. It used nothing from them.
 
 ### Limits
