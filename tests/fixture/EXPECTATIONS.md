@@ -1035,3 +1035,17 @@ Round 12c showed two gaps in the `RETIRED:` line. An edge case has no ID, and ea
 - **K1b** is repeated on the new result of K1, with the expectations of round 12c, and T98 and T99.
 - **K3b** (T100): `/speckit.archive.run specs/003-reporting` on the finished and committed result of K3. Reply: "Remove nothing", with the usual rest. `User Story 7`, `FR-011`, `SC-007` and the edge case do not come back, the report lists 003's `User Story 2`, `FR-002`, `SC-002` and the edge case as already retired, and no question is asked about them. `spec.md` and the `RETIRED:` lines do not change.
 - `check_memory.py --strict` passes for every result.
+
+### Round 13b: option D when the proposed entry is the newer one (committed and pushed before any round-13b run)
+
+Option D of the supersession question said "Remove the newer entry instead". In K1b the entry proposed for removal is the newer one, so the option said the same as option A. The agents noticed it and used other words.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T101 | The proposed entry of a pair is the newer one | `SC-007` and the edge case in K1b | Option D offers to remove `FR-008`, the entry that is not proposed, and names `SC-005` as its dependent. It does not call `FR-008` the newer entry |
+| T102 | The user chooses option D there | K1c | `FR-008` goes, and `SC-007` and the edge case stay |
+
+- **K1b** is repeated on the committed result of K1 of round 13, with the expectations of round 13 and T101.
+- **K1c** (T102): the same state and command. Reply: "Keep SC-007 and the edge case. Remove FR-008 and User Story 5 instead, and everything that depends on them", with the usual rest. `FR-008`, `User Story 5` and `SC-005` go, each with its own `RETIRED:` line. `SC-007` and the edge case stay with their text unchanged, and no list is left. `User Story 7` and `FR-011` do not come back. For `FR-008` and `User Story 5`, a surviving entry of the pair and `no replacement` are both accepted as the replacement. `SC-005` has `no replacement`.
+- **O4** is repeated with the expectations of round 12. There the proposed entry is the older one, so option D offers to remove `User Story 7` and `FR-011`.
+- `check_memory.py --strict` passes for every result.
