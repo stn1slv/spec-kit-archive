@@ -46,6 +46,8 @@ SCAFFOLDING = (
     (re.compile(r"\*\*Bugfix\*\*:"), "a bugfix annotation"),
 )
 
+CONTRADICTIONS = "Unresolved Contradictions"
+
 Finding = namedtuple("Finding", "level code file line message")
 Ref = namedtuple("Ref", "path item line text")
 Entry = namedtuple("Entry", "id line text refs")
@@ -111,10 +113,21 @@ def lists_numbered_items(headings):
     return bool(NUMBERED_RE.search(path)) and not ENTITY_RE.search(path)
 
 
+def outside_list(lines):
+    """Drop the lines of the contradictions list: they name entries, they are not entries."""
+    inside = False
+    for number, line in lines:
+        heading = HEADING_RE.match(line)
+        if heading and len(heading.group(1)) <= 2:
+            inside = heading.group(2) == CONTRADICTIONS
+        if not inside:
+            yield number, line
+
+
 def parse_entries(text):
     """Return the entries of a spec: numbered bullets, and stories as whole blocks."""
     entries, current, story, depth, headings = [], None, None, 0, {}
-    for number, line in visible_lines(text):
+    for number, line in outside_list(visible_lines(text)):
         heading = HEADING_RE.match(line)
         bullet = DEFINITION_RE.match(line)
         if heading:
@@ -200,6 +213,9 @@ class Checker:
         retired = self.check_changelog(log, live, spec is not None) if log is not None else {}
         if spec is not None:
             self.check_spec(spec, entries, retired)
+            self.check_list("spec.md", spec, live, True)
+        if log is not None:
+            self.check_list("changelog.md", log, live, spec is not None)
         if plan is not None:
             self.check_refs("plan.md", plan)
             self.check_scaffolding("plan.md", plan)
@@ -228,7 +244,7 @@ class Checker:
                 self.add("warning", "duplicate-ref", "spec.md", entry.line, f"{entry.id} repeats {ref}")
         self.check_refs("spec.md", text)
         self.check_scaffolding("spec.md", text)
-        for number, line in without_refs(visible_lines(text)):
+        for number, line in without_refs(outside_list(visible_lines(text))):
             if line.strip().startswith(">"):
                 continue  # a revision note may name a retired ID
             for name in sorted(set(ID_RE.findall(line)) & set(retired)):
@@ -279,16 +295,10 @@ class Checker:
     # --- changelog.md ------------------------------------------------------
 
     def check_changelog(self, text, live, has_spec):
-        retired, features, section = {}, {}, None
+        retired, features = {}, {}
         lines = list(visible_lines(text))
         replacements = []
         for number, line in lines:
-            heading = HEADING_RE.match(line)
-            if heading and len(heading.group(1)) <= 2:
-                if section == "Unresolved Contradictions":
-                    self.add("error", "contradictions-not-last", "changelog.md", number,
-                             "a section follows ## Unresolved Contradictions")
-                section = heading.group(2)
             if "<pending>" in line:
                 self.add("error", "pending", "changelog.md", number, "a <pending> marker was left behind")
             spec_line = SPEC_LINE_RE.match(line)
@@ -303,8 +313,6 @@ class Checker:
                 features.setdefault(feature, number)
             if "RETIRED:" in line and not line.lstrip().startswith(">"):
                 self.check_retired(number, line, retired, replacements)
-            if section == "Unresolved Contradictions" and re.match(r"^\s*[-*]\s", line):
-                self.check_contradiction(number, line, live, has_spec)
         for number, name in replacements:
             if has_spec and name not in live and name not in retired:
                 self.add("error", "unknown-replacement", "changelog.md", number,
@@ -332,21 +340,38 @@ class Checker:
         if not reason:
             self.add("error", "bad-retired-line", "changelog.md", number, "gives no Reason")
 
-    def check_contradiction(self, number, line, live, has_spec):
+    # --- the contradictions list: in spec.md, or in changelog.md before 1.5.0 ---
+
+    def check_list(self, file, text, live, has_spec):
+        section = None
+        for number, line in visible_lines(text):
+            heading = HEADING_RE.match(line)
+            if heading and len(heading.group(1)) <= 2:
+                if section == CONTRADICTIONS:
+                    self.add("error", "contradictions-not-last", file, number,
+                             f"a section follows ## {CONTRADICTIONS}")
+                section = heading.group(2)
+                if section == CONTRADICTIONS and file == "changelog.md":
+                    self.add("warning", "old-contradictions-list", file, number,
+                             "since 1.5.0 this list is in spec.md; the next full run moves it")
+            elif section == CONTRADICTIONS and re.match(r"^\s*[-*]\s", line):
+                self.check_contradiction(file, number, line, live, has_spec)
+
+    def check_contradiction(self, file, number, line, live, has_spec):
         sides = SIDES_RE.match(line)
         if sides:
             # "FR-006 (main)" and "**FR-006**" name the same entry as "FR-006".
             pair = [re.sub(r"\s*\((?:entity, )?main\)$", "", side.strip("*`,.:; ")) for side in sides.groups()]
             for name in pair:
                 if has_spec and re.fullmatch(rf"{STORY}|{ID}", name) and name not in live:
-                    self.add("error", "resolved-contradiction", "changelog.md", number,
+                    self.add("error", "resolved-contradiction", file, number,
                              f"{name} is no longer in spec.md, so the line must be deleted")
-            first = self.pairs.setdefault(frozenset(pair), number)
-            if first != number:
-                self.add("error", "duplicate-contradiction", "changelog.md", number,
-                         f"the pair is already listed on line {first}")
+            first = self.pairs.setdefault(frozenset(pair), (file, number))
+            if first != (file, number):
+                self.add("error", "duplicate-contradiction", file, number,
+                         f"the pair is already listed in {first[0]} on line {first[1]}")
         if "Raised by" not in line:
-            self.add("warning", "bad-contradiction-line", "changelog.md", number, "does not say who raised it")
+            self.add("warning", "bad-contradiction-line", file, number, "does not say who raised it")
 
     # --- nothing lost ------------------------------------------------------
 

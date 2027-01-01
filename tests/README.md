@@ -29,7 +29,7 @@ Only the Python standard library is needed, except that behaviour case `S4` need
 | `pending`, `bad-retired-line`, `unknown-replacement` | A `RETIRED:` line is unfinished, or its replacement is neither live nor retired |
 | `resolved-contradiction`, `duplicate-contradiction`, `contradictions-not-last` | The contradictions list holds a resolved pair, a pair twice, or is not the last section |
 
-**Warnings** can be correct, so they fail only with `--strict`. Memory from older versions has `legacy-ref`, `no-source` and `scaffolding`. The others are `duplicate-ref`, `dangling-id`, `bad-contradiction-line`, `missing-item` for a quoted phrase or a ref that names neither an ID nor a phrase, and `item-not-cited`.
+**Warnings** can be correct, so they fail only with `--strict`. Memory from older versions has `legacy-ref`, `no-source` and `scaffolding`. `old-contradictions-list` is the list that versions before 1.5.0 kept in `changelog.md`. The others are `duplicate-ref`, `dangling-id`, `bad-contradiction-line`, `missing-item` for a quoted phrase or a ref that names neither an ID nor a phrase, and `item-not-cited`.
 
 `item-not-cited` deserves attention: a numbered item of an archived feature is neither cited in `spec.md` nor retired. The item was lost, was withheld because of a constitution conflict, or was added to the feature after archiving.
 
@@ -49,7 +49,7 @@ Each code has at least one test in `test_checks.py` that damages a valid memory 
 
 If a case fails, change the command and run that case again. The old result does not count for the new text.
 
-Two cases do not pass `--strict`, and that is correct. `J2` keeps the old refs and headers of its legacy memory. `N` withholds 005's `FR-001` and `FR-004`, so they are reported as `item-not-cited`. Run both without `--strict`, and read the warnings.
+Three cases do not pass `--strict`, and that is correct. `J2` keeps the old refs and headers of its legacy memory. `N` withholds 005's `FR-001` and `FR-004`, so they are reported as `item-not-cited`. `O2` may not change the old list in `changelog.md`. Run them without `--strict`, and read the warnings.
 
 ### Text for the agent
 

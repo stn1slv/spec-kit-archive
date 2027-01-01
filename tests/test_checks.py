@@ -79,8 +79,16 @@ MUTATIONS = [
     ("archived", LOG, "**Spec:** " + LINK, "**Spec:** specs/001-task-manager", "error", "duplicate-feature"),
     ("declined", LOG, "## Merged Features Log", "## Unresolved Contradictions\n\n## Merged Features Log",
      "error", "contradictions-not-last"),
+    ("declined", LOG, PAIR, PAIR, "warning", "old-contradictions-list"),
+    ("moved", SPEC, PAIR, "- FR-004 vs FR-011 — ", "error", "resolved-contradiction"),
+    ("moved", SPEC, PAIR, PAIR + "again. Raised by specs/003-reporting.\n" + PAIR, "error", "duplicate-contradiction"),
+    ("moved", SPEC, "## Assumptions", "## Unresolved Contradictions\n\n## Assumptions",
+     "error", "contradictions-not-last"),
+    ("moved", LOG, "## Merged Features Log", "## Merged Features Log\n\n## Unresolved Contradictions\n\n"
+     + PAIR + "x. Raised by specs/003-reporting.", "error", "duplicate-contradiction"),
 ]
-STATES = {"archived": ("archived-state",), "declined": ("declined-line-state",), "legacy": ("legacy-state",)}
+STATES = {"archived": ("archived-state",), "declined": ("declined-line-state",),
+          "moved": ("declined-line-state",), "legacy": ("legacy-state",)}
 
 
 class Memory(unittest.TestCase):
@@ -93,6 +101,11 @@ class Memory(unittest.TestCase):
         shutil.copytree(prepare_case.FIXTURE / "project", self.root)
         for overlay in STATES[name]:
             prepare_case.apply_overlay(overlay, self.root)
+        if name == "moved":  # the same state after the list went to spec.md
+            spec, log = (self.root / ".specify" / "memory" / file for file in (SPEC, LOG))
+            before, heading, pairs = log.read_text(encoding="utf-8").partition("## Unresolved Contradictions")
+            log.write_text(before.rstrip() + "\n", encoding="utf-8")
+            spec.write_text(spec.read_text(encoding="utf-8").rstrip() + "\n\n" + heading + pairs, encoding="utf-8")
 
     def replace(self, file, old, new):
         path = self.root / ".specify" / "memory" / file
@@ -101,10 +114,10 @@ class Memory(unittest.TestCase):
         path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
     def test_saved_states_are_clean(self):
-        for name in ("archived", "declined"):
+        for name, codes in (("archived", []), ("moved", []), ("declined", ["old-contradictions-list"])):
             with self.subTest(name):
                 self.state(name)
-                self.assertEqual(check_memory.check(self.root), [])
+                self.assertEqual([f.code for f in check_memory.check(self.root)], codes)
                 shutil.rmtree(self.root)
 
     def test_legacy_state_has_warnings_only(self):
@@ -145,9 +158,12 @@ class Memory(unittest.TestCase):
         ref = "specs/002-notifications/spec.md -> FR-004"
         item = "- **%s**: x [Source: specs/002-notifications/spec.md -> %s]\n"
         source = "(from specs/001-task-manager/spec.md)"
+        withheld = "- FR-006 vs specs/a/spec.md -> FR-004 — x. Raised by specs/a; incoming item withheld.\n"
         for state, file, old, new in (
-            ("declined", LOG, PAIR, "- User Story 5 vs User Story 4 — x. Raised by specs/003-reporting.\n" + PAIR),
-            ("declined", LOG, PAIR, "- FR-006 vs specs/a/spec.md -> FR-001 — x. Raised by specs/a.\n"
+            ("moved", SPEC, PAIR, withheld + PAIR),  # the feature's own FR-004 is not the retired one
+            ("moved", SPEC, PAIR, "- **FR-008** vs **FR-011** — "),
+            ("moved", SPEC, PAIR, "- User Story 5 vs User Story 4 — x. Raised by specs/003-reporting.\n" + PAIR),
+            ("moved", SPEC, PAIR, "- FR-006 vs specs/a/spec.md -> FR-001 — x. Raised by specs/a.\n"
                                     "- FR-006 vs specs/a/spec.md -> FR-002 — x. Raised by specs/a.\n" + PAIR),
             ("archived", SPEC, ref, ref.replace("->", "\u2192")),
             ("archived", SPEC, "specs/002-notifications/spec.md -> User Story 1]",
