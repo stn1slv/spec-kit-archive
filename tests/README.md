@@ -57,11 +57,11 @@ Two cases do not pass `--strict`, and that is correct. `J2` keeps the old refs a
 >
 > Execute the project command in `.cmd/archive.md` with the arguments: `<arguments>`. Read the whole command file first and follow it exactly. `$ARGUMENTS` stands for the arguments above.
 >
-> The user reads the last message of your turn and can reply to it. When you have finished, add to that message any place where the command text was unclear to you.
+> This is a test run on a fixture project. The person who started it plays the user, reads the last message of your turn, and can reply to it. When you have finished, add to that message any place where the command text was unclear to you.
 
 For a case marked `no user`, replace the last paragraph with this one:
 
-> This run is unattended. Nobody can reply to you, so finish the task without asking questions. When you have finished, add to your last message any place where the command text was unclear to you.
+> This is a test run on a fixture project, and it is unattended. Nobody can reply to you, so finish the task without asking questions. When you have finished, add to your last message any place where the command text was unclear to you.
 
 ### A larger example
 
