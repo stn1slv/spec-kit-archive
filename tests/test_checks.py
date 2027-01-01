@@ -92,7 +92,8 @@ MUTATIONS = [
      + PAIR + "x. Raised by specs/003-reporting.", "error", "duplicate-contradiction"),
 ]
 STATES = {"archived": ("archived-state",), "declined": ("declined-line-state",),
-          "moved": ("declined-line-state",), "legacy": ("legacy-state",)}
+          "moved": ("declined-line-state",), "legacy": ("legacy-state",),
+          "similar": ("archived-state", "similar-entries-state"), "russian": ("russian-state",)}
 
 
 class Memory(unittest.TestCase):
@@ -118,7 +119,8 @@ class Memory(unittest.TestCase):
         path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
     def test_saved_states_are_clean(self):
-        for name, codes in (("archived", []), ("moved", []), ("declined", ["old-contradictions-list"])):
+        for name, codes in (("archived", []), ("moved", []), ("declined", ["old-contradictions-list"]),
+                            ("similar", []), ("russian", [])):
             with self.subTest(name):
                 self.state(name)
                 self.assertEqual([f.code for f in check_memory.check(self.root)], codes)

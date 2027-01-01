@@ -74,6 +74,8 @@ CASES = {
                "a range written with backslashes", replies=()),
     "W4": Case(("archived-state",), "C:\\work\\taskapp\\specs\\003-reporting", "a drive path that does not exist here",
                replies=()),
+    "X1": Case(("archived-state", "similar-entries-state"), "specs/010-task-upkeep", "similar entries in other words"),
+    "X2": Case(("russian-state",), "specs/012-korzina --spec-only", "similar entries in Russian"),
 }
 
 
