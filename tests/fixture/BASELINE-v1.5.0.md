@@ -51,7 +51,7 @@ None of them changed a result, and none is fixed here.
 - 2.4 does not say whether an outcome that only measures a retired behaviour is a candidate. All agents proposed `SC-005` and explained the doubt.
 - 2.4 has two shortcuts for whole or partial replacement that can disagree, and 2.5 sends a partial contradiction to 2.4, which does not accept it.
 - 2.5 does not say whether synonyms count for the shortlist, or whether a feature's own earlier copy counts as `folded`.
-- No step says where key decisions from `research.md` go. One run added them to the Summary, two created a new section.
+- No step says where key decisions from `research.md` go. In two runs they went into the Summary, in two others into a new section.
 
 ### Limits
 
