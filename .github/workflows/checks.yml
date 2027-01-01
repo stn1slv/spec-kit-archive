@@ -1,0 +1,23 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Python 3 is part of the runner image, and the checks use only its standard library.
+      - name: Repository consistency
+        run: python3 tests/check_repo.py
+      - name: Tests of the checks and of the saved fixture states
+        run: python3 -m unittest discover -s tests

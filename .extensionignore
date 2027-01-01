@@ -5,8 +5,10 @@
 # .specify/extensions/archive/ directory.
 
 # Test fixture and recorded baselines (the largest item by far — a whole
-# sample spec-kit project plus one baseline per released version)
+# sample spec-kit project plus one baseline per released version), and the
+# checks that CI runs
 tests/
+.github/
 
 # README banner, shown only on GitHub
 assets/
@@ -20,3 +22,4 @@ assets/
 
 # Repository plumbing that means nothing outside this repo
 .gitattributes
+.gitignore
