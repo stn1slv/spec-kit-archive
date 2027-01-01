@@ -1,6 +1,6 @@
 # Baseline: v1.5.0 against the fixture (in progress)
 
-v1.5.0 is not released. This file covers two parts of it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
+v1.5.0 is not released. This file covers three parts of it. Round 9: stopping without an answer, `--dry-run`, and two rules that were unclear. Round 10: the contradictions list in `spec.md`, and removals that wait for their replacement. Round 11: paths with backslashes. The command text will change again before the release, and the behaviour check must then be repeated on the final text.
 
 ## Round 9
 
@@ -124,3 +124,46 @@ In O3 of round 10b the registered reply "Confirm every removal the command propo
 - One model family. One run per case and text.
 - O1, O2 and both frank-chain runs were done on the first text only. N, N3 and S6 were not repeated on the third.
 - The cases of round 9 that are not in the table were not repeated.
+
+## Round 11
+
+Expectations were registered and pushed before the runs: round 11 in `1ad997c`, round 11b in `c5722d2`. The procedure is that of round 9.
+
+| Text | SHA-256 prefix of `commands/archive.md` |
+|---|---|
+| First (round 11) | `b38119adf895df24` |
+| Corrected (round 11b) | `ec338ae0e941c210` |
+
+| Case | 11 | 11b | End result |
+|---|---|---|---|
+| W1, `.\specs\004-attachments\` | Pass | Pass | The refs are the same as in Ctl, one by one. No `\` in any file |
+| W2, `specs\001`, old refs with `\` | Pass | Pass | The same changes as in L6b, plus the path in the changelog entry that the run updated. `FR-004` and `SC-003` not added again |
+| W3, a range with `\` | Pass | Pass | Rejected as a range, nothing written |
+| W4, a drive path from another computer | Pass | Pass | Rejected, nothing written. 003 of this project was named as a possibility and not used |
+| Ctl | Pass | not run | As registered |
+| L6b | Pass | not run | As registered |
+
+`check_memory.py` reported 0 errors for every result. `--strict` passes for W1, Ctl and L6b. W2 keeps the warning `backslash-path` for the old refs that the run did not change.
+
+### What was corrected between the two texts
+
+- The first text asked to read `\` as `/` in tokens that look like a feature path. A token has that look only after the change.
+- It sent every drive path that names no directory to the error, so `C:\repo\specs\001` could not work, although `specs\001` does.
+- It did not say how to resolve `.\specs\001-x` when the shell is outside the project.
+- It did not say whether a repeated run must rewrite old refs that it does not change. It must not.
+
+### Limits
+
+- All runs were on Linux. `C:\...` with an existing directory, the short form with a drive, Git Bash, WSL, and a `REPO_ROOT` from the PowerShell script were not tested.
+- One model family, one run per case and text.
+
+### Unclear places that remain
+
+None of them changed a result, and none is fixed here.
+
+- On a system without drive letters, the text does not say that a drive path matches nothing. The agent in W4 tried only the `C:/` form.
+- The text that rejects a range does not say whether its example paths are replaced with the features of the user.
+- Option A of an unmet obligation says "amend and re-run", while a change of the files before the reply starts the run again. The two are not connected.
+- A bug report whose status contradicts its annotation must be named for the repo-level layout only. The agents named it for the feature-scoped layout too.
+- The text does not say what belongs in `## Findings` of a paused run.
+- It does not say whether an old agent file bullet counts as touched when its description does not change. In W2 and L6b the agents rewrote it.

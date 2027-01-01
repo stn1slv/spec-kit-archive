@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`--dry-run`** prints the impact map, the questions and the findings, and ends. It creates and changes no file, and it names hooks without running them. It can be combined with the scope modifiers.
+- **Windows paths.** `.\specs\001-x\` and `C:\repo\specs\001-x` are accepted like `specs/001-x`. The memory files always name a feature with `/`, so refs written on Windows and on Linux match. Older refs with `\` are recognized, so such a feature is not archived a second time.
 
 ### Changed
 
