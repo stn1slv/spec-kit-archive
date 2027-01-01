@@ -1,0 +1,12 @@
+installed:
+  - id: spec-kit-bugfix
+    version: "1.0.0"
+  - id: fixture-hook
+    version: "1.0.0"
+settings: {}
+hooks:
+  before_archive:
+    - extension: fixture-hook
+      command: speckit.fixture-hook.stamp
+      optional: false
+      description: "Write hook-ran.txt before archiving"
