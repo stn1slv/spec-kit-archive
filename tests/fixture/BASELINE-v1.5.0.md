@@ -397,3 +397,27 @@ These are new. None of them changed a registered result:
 - A feature that describes something only in its plan summary, such as the tag filter of 007, has no rule. The agents archived the sentence and reported the gap.
 - The structure tree and the entries under Known Issues have no form for a source ref.
 - The root cause of an unverified bug report goes into `AGENTS.md` without a sign that the fix is not verified.
+
+## Second model
+
+18 cases were run on the final text, `2d17ea8bab40d351`, with a different and smaller model of the same vendor. Each case ran once in a fresh session that saw only its working copy, with the registered replies. The results were checked on disk and in the session logs, not in the agents' reports.
+
+| Case | Result | End result |
+|---|---|---|
+| Ctl, D1, D2, L6b, U1 | Pass | As registered. U1 wrote nothing except the file of its hook, D1 did not run the hook |
+| E, U2, U3, O1 | Pass | Nothing removed, three pairs in the list. U3 stopped again after the partial reply with the two open questions |
+| N | Pass | `FR-006` stays although its removal was confirmed, and no co-ownership is in memory. One expected warning, `item-not-cited` |
+| J2 | Pass | `FR-004` and `SC-003` removed. 14 expected warnings for the old format |
+| S6, O2, O3, O4 | Pass | The old list moved in S6, untouched in O2 (one expected warning), and gone in O3 and O4 |
+| K1, K2, K3 | Pass | Dependents stay, or go, as the reply says. K2 names `FR-012` in the scenario, and K3 writes the edge case line as registered |
+
+`check_memory.py` gives 0 errors for every result. No session printed a bug report whole.
+
+Places that several agents called unclear. None of them changed a result:
+
+- Whether `FR-008` ("at most one daily summary") is replaced as a whole or in part. All six runs that archive 003 for the first time named this, and all six proposed it as a candidate.
+- Whether "flag it" in 2.2 applies to ordinary number collisions, which almost every feature has.
+- Whether an item that matches its own earlier entry counts as examined and folded on a re-archive.
+- Where the decisions from `research.md` go. All three agents that archived them added a section to `plan.md`, under two different names.
+
+Limits: both models come from one vendor, so an error that they share would not show. A, S1, S2, S4, S5, S7, W1 to W4, X1, X2, the follow-up runs and the larger example were not run on the second model, and nothing was run on Windows.
