@@ -53,6 +53,9 @@ CASES = {
     "O2": Case(("declined-line-state",), "specs/003-reporting --spec-only", "an old list in a file out of scope"),
     "O3": Case(("declined-line-state",), "specs/003-reporting", "an old list whose pairs are resolved",
                replies=(CONFIRM,)),
+    "O4": Case(("declined-line-state",), "specs/003-reporting", "a listed pair, and the old entry wins",
+               replies=("Keep the daily summary. Remove User Story 7 and FR-011 instead. Accept a missing constitution "
+                        "statement as a known gap; do not choose between two conflicting values",)),
     "S7": Case(("resolver-state",), "specs/001-task-manager", "a resolver that returns no template",
                empty_resolver=True),
     "U1": Case(("archived-state", "hook-state"), "specs/003-reporting", "questions, and nobody can answer",

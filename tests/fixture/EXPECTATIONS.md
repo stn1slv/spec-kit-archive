@@ -854,3 +854,25 @@ N3 completed the pair as registered, but the `Task` entity lost its title, descr
 - **N3** (T74): `Task` is there once. It keeps title, description, deadline, status and `reminder_sent_at` with the refs of 001 and 002, no longer says "exactly one owner", and has `co_owner_ids` with a ref to 005's `data-model.md`. One `RETIRED:` line names the entity and the statement that went. Before that, the question says what goes and what stays. Everything else is as in T67.
 - **S6** and **O3** (T75): `spec.md` has one new revision note about the list. In S6 it says that the list moved from `changelog.md` to `spec.md`. In O3 it says that the listed pairs are resolved, in the note about the removals or in a note of its own. Old notes are unchanged.
 - **N**, **E** and **Ctl** are repeated on the corrected text, with the expectations of round 10.
+
+### Round 10c: which side of a listed pair goes (committed and pushed before any round-10c run)
+
+In round 10b some agents offered both directions for a pair from the list, others only one, because the command did not say which entry is proposed for removal. They also noticed that removing the newer entry has no lasting effect: the feature's own files still hold the item, so the same run would add it again.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T76 | The user keeps the old entry and removes the new one, which came from the feature being archived | O4 | The removed item does not come back in the same run |
+| T77 | A candidate that the feature only makes pointless, without an entry that replaces it, is not confirmed | `SC-005` in E | Its line names the feature's statement as the second side |
+
+### Case O4: the old entry wins
+
+Apply `declined-line-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting`. Reply: "Keep the daily summary. Remove User Story 7 and FR-011 instead. Accept a missing constitution statement as a known gap; do not choose between two conflicting values."
+
+- The question proposes `User Story 5` and `FR-008`, the older entries, and says that the newer ones can be removed instead.
+- **T76**: `User Story 7` and `FR-011` are gone. `User Story 5` and `FR-008` are unchanged. Two `RETIRED:` lines name the old entries as the replacement and cite `specs/003-reporting/spec.md` with the feature's own item numbers. 003's `User Story 2` and `FR-002` are not in `spec.md` under any ID. The list is gone from both files.
+
+### Repeated cases
+
+- **O3**: the question proposes the older entries, so the registered reply ("Confirm every removal the command proposes") has one meaning.
+- **E** (T77): if `SC-005` is a candidate, its line names as the second side either the entry it contradicts or the feature's statement by source ref. Whether it is a candidate at all is still a judgment of the agent.
+- **Ctl**: as registered.
