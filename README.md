@@ -37,14 +37,14 @@ Spec-Kit **0.14.0 or later**. That floor is set by the last core feature this ex
 You can install this extension via the Spec-Kit CLI:
 
 ```bash
-specify extension add archive --from https://github.com/stn1slv/spec-kit-archive/archive/refs/tags/v1.4.0.zip
+specify extension add archive --from https://github.com/stn1slv/spec-kit-archive/archive/refs/tags/v1.4.1.zip
 ```
-*(Note: Replace `v1.4.0` with the latest release version)*
+*(Note: Replace `v1.4.1` with the latest release version)*
 
 To upgrade an existing installation, add `--force`. Without it the CLI refuses to overwrite the installed version:
 
 ```bash
-specify extension add archive --from https://github.com/stn1slv/spec-kit-archive/archive/refs/tags/v1.4.0.zip --force
+specify extension add archive --from https://github.com/stn1slv/spec-kit-archive/archive/refs/tags/v1.4.1.zip --force
 ```
 
 ## Usage
@@ -58,6 +58,8 @@ specify extension add archive --from https://github.com/stn1slv/spec-kit-archive
 **One feature per run.** There is no batch or range mode: `specs/001 thru specs/008` and `specs/00*` are rejected. Archive several features by running the command once per feature, in ascending order, so each run builds on the previous one.
 
 **When to run it.** Run it on the default branch after the feature's pull request is merged. Spec Kit has no merge event, so nothing triggers it for you. Running it inside a workflow step or on the feature branch is not recommended: a workflow step runs the agent non-interactively, so the questions in step 3 below cannot be answered; and two branches archived in parallel would each assign the same next requirement IDs and conflict at merge.
+
+**Keep the feature folder in `specs/` after archiving.** The changelog link, the `[Source: ...]` refs and the `RETIRED:` lines all point to it, and re-archiving needs it. Spec Kit also numbers new features from the folders it finds in `specs/`, so moving the newest one away can give its number to a different feature.
 
 You can optionally restrict the scope of the updates:
 - `--spec-only` updates only `.specify/memory/spec.md`
