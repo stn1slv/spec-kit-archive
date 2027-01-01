@@ -49,6 +49,8 @@ Each code has at least one test in `test_checks.py` that damages a valid memory 
 
 If a case fails, change the command and run that case again. The old result does not count for the new text.
 
+Some cases are a second run on the result of another one, for example `K1b` and `K1c` after `K1`, and `K3b` after `K3`. `prepare_case.py` does not build them. Copy the finished folder, commit everything in the copy, and start a fresh agent there with the same arguments. The reply is in `fixture/EXPECTATIONS.md`.
+
 Three cases do not pass `--strict`, and that is correct. `J2` keeps the old refs and headers of its legacy memory. `N` withholds 005's `FR-001` and `FR-004`, so they are reported as `item-not-cited`. `O2` may not change the old list in `changelog.md`. Run them without `--strict`, and read the warnings.
 
 ### Text for the agent
