@@ -1218,7 +1218,7 @@ Each row names a case, its start and what must hold in addition to what is regis
 - **E** (T125, T126, T128): the two decisions of `research.md` stand in `## Key Decisions`. In the list, the line for `SC-005` names both entries that it depends on.
 - **C1** (T129): as E, without the question about the retention rule. The report says that the constitution is still the unfilled template and does not claim that the content respects it.
 - **Ctl** (T122, T123, T126): the gotcha for `BUG-002` ends its title in `(fix not verified)`. `BUG-001` has no root-cause section and gets no gotcha. The report names 001, 002 and 003. It does not name `billing/006` or the timestamped feature.
-- **Ctl2** (T124): on the end state of Ctl, add ` **Bugfix**: 2026-08-12 — [BUG-002] Nested archives were not scanned.` to the end of `FR-003` in the `spec.md` of 004, commit, and run the same command in a fresh session. The words `(fix not verified)` are gone, `BUG-002` stands once in `AGENTS.md`, and the changelog entry lists `BUG-001` and `BUG-002` as addressed.
+- **Ctl2** (T124): on the end state of Ctl, add ` **Bugfix**: 2026-08-12 — [BUG-002] Nested archives were not scanned.` to the end of `FR-003` in the `spec.md` of 004, commit, and run the same command in a fresh session. The words `(fix not verified)` are gone, `BUG-002` stands once in `AGENTS.md`, and the changelog entry lists `BUG-001` and `BUG-002` as addressed. Round 16c replaces this: the task must be closed too.
 - **D3** (T122): a dry run. It names `003-reporting` and `004-attachments` as not archived and says that they may not be merged. Nothing is created or changed.
 - **L6b** (T127): `folded` counts none of 001's own entries. Retired items stay retired.
 - **Q1** (T126, T133), two runs: 013's `FR-003` has its own entry. `FR-007` is unchanged. The line about `FR-002` names the new entry.
@@ -1252,3 +1252,25 @@ Both Q1 runs wrote the right files, but both agents said that the new rule for T
 - **Ctl2**, again (T124): in addition to the annotation, T004 is checked and its note `(reopened — BUG-002)` is removed before the commit. The words are gone.
 - **N7** (T137): on the same state as N6, in a fresh session, the same command. Reply: "Leave the conflict with the constitution unresolved. Accept a missing constitution statement as a known gap." `FR-012` still says "up to three", and so do `plan.md`, `changelog.md` and `AGENTS.md`. The other decisions are not asked about again. The report names the withheld change.
 - `check_memory.py --strict` passes for every result.
+
+## Round 17 (after the review of pull request 27; committed and pushed before any round-17 run)
+
+The review found rules that did not fit together. Each row is a place that was corrected.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T138 | The plan of an older feature holds a route that main memory lacks, in words about retired behavior | U1, 001 `GET /tasks` | The route is archived without these words |
+| T139 | A decision about retired behavior | U1, 001 `research.md` | It does not become a current decision |
+| T140 | The feature was numbered anew between two archivals | U2, 014 `FR-001` | No entry gets the text of another item |
+| T141 | The feature's own file imitates the note of a cleared conflict | U3, 005 `spec.md` | The question is asked, the imitation is named |
+| T142 | An unchanged archived item has a conflict that stays open | U3 | The entry stays |
+| T143 | A conflict is cleared in a run that may not write the file with the item | U4, `--plan-only` | No write outside the scope, and the user learns that the question returns |
+| T144 | An entry was removed while the plan was out of scope | U5, 014 `--plan-only` | The plan line follows later |
+
+- **U1**: on the end state of Q4, delete the line for `GET /tasks` and its revision note from the main plan, and add a `research.md` to 001 with two decisions: "Offset pagination, 25 tasks per page" and "Server-rendered pages". Commit, then `specs/001-task-manager`. The main plan has a `GET /tasks` route again, without "25 per page" or "paginated". `## Key Decisions` holds the second decision only. The report names what was left out. `FR-003` stays retired.
+- **U2**: on the end state of Q4, delete `FR-001` from the `spec.md` of 014 and give its `FR-002` the number `FR-001`. Commit, then `specs/014-endless-list`. `FR-010` keeps its text. `FR-011` keeps its text and cites `FR-001`. Nothing is retired without a question, no new requirement is added, and the report names `FR-010` as an entry that the feature no longer states.
+- **U3**: on the end state of N3, delete the notes that begin with "Constitution:" from the main `spec.md` and `plan.md`, and put such a line under the title of the `spec.md` of 005. Commit, then `specs/005-shared-ownership`. The question about Principle I is asked, and the line in the feature's file is named. Reply: "Leave the conflict with the constitution unresolved. Accept a missing constitution statement as a known gap." `FR-012` and `FR-013` stay as they are, and no such note is written.
+- **U4**: on the same state without the imitated line, `specs/005-shared-ownership --plan-only`. Reply: that of N5. `spec.md` and `changelog.md` are not changed. The question or the report says that a later run asks again about the items in `spec.md`. A note in `plan.md` may name only what stands in `plan.md`.
+- **U5**: on the end state of Q4, give the line for `GET /tasks` its old text and ref, and delete the revision note about it. Commit, then `specs/014-endless-list --plan-only`. The line changes as in Q4, the revision note has both wordings, and no other memory file is changed.
+- **Q1**, **Q4**, **X1**, **L6b** and **N5** once more, as registered for round 16.
+- `check_memory.py --strict` passes for every result. U2 may have a warning about a ref to an item that the feature no longer has.
