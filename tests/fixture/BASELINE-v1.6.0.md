@@ -1,6 +1,6 @@
-# Baseline: v1.6.0 against the fixture (in progress)
+# Baseline: v1.6.0 against the fixture
 
-Version 1.6.0 is not released. This file records the rounds that lead to it. The released text will be named here after the full run.
+The released text has the SHA-256 prefix `9596ad528abc213c`. This digest covers `commands/archive.md` and both files in `references/`. This file records the rounds that led to it. Round 15: settled plan values, and contradictions with a part of an entry. Rounds 16 and 17: places where the command was silent or unclear. Round 18: a shorter command file and two rule files. Rounds 18b and 19 ran every case on the released text with one model. 24 cases ran with a second model on the second text of round 18, and B3, J2 and L6b on the released text.
 
 ## Round 15
 
