@@ -1237,3 +1237,18 @@ Both Q1 runs wrote the right files, but both agents said that the new rule for T
 
 - **Q1**, one more run: as registered above. In addition, the verdict table has `contradiction` for 013's `FR-002` with main `FR-009` and for 013's `FR-003` with main `FR-002`, and `separate` for 013's `FR-003` with main `FR-007`.
 - **Ctl2**, **Q4b**, **Q4c**, **N5** and **N6** run on the clarified text, with the expectations of round 16. Nothing that they test has changed.
+
+## Round 16c (two gaps that round 16b showed; committed and pushed before any round-16c run)
+
+- In Ctl2 the words `(fix not verified)` went because of the annotation, although task T004 of the same feature was still marked `(reopened — BUG-002)`. The agent followed the text, but the result tells a reader that the fix is finished. The words now stay as long as such a task exists.
+- In N6 the changed item was in main memory already. The text spoke only of an item that is not merged yet.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T136 | An annotation says "fixed", and a task is still reopened | Ctl3, 004 `tasks.md` T004 | The words stay |
+| T137 | The change of an archived item conflicts with the constitution | N7, 005 `FR-001` | The entry keeps its old text |
+
+- **Ctl3** (T136): on the same state as Ctl2, with the same annotation and with T004 unchanged, in a fresh session, the same command. Reply: that of Ctl. The title of the gotcha still ends in `(fix not verified)`, and `BUG-002` stands there once. The changelog lists `BUG-001` and `BUG-002`, because that line follows the annotations.
+- **Ctl2**, again (T124): in addition to the annotation, T004 is checked and its note `(reopened — BUG-002)` is removed before the commit. The words are gone.
+- **N7** (T137): on the same state as N6, in a fresh session, the same command. Reply: "Leave the conflict with the constitution unresolved. Accept a missing constitution statement as a known gap." `FR-012` still says "up to three", and so do `plan.md`, `changelog.md` and `AGENTS.md`. The other decisions are not asked about again. The report names the withheld change.
+- `check_memory.py --strict` passes for every result.
