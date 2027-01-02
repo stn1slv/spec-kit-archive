@@ -255,9 +255,10 @@ From this round on, the digest covers the command file and both rule files toget
 | Text | SHA-256 prefix of the three files |
 |---|---|
 | First (first part) | `57991b10bcd241a4` |
-| Second (second and third part), the end of stage 3 | `37d94482ef21a769` |
+| Second (second and third part) | `37d94482ef21a769` |
+| After the review (round 18b, below), the end of stage 3 | `9596ad528abc213c` |
 
-Both texts are in the history of the branch. Between them six sentences changed: both rule files are checked before any hook, a sign of older memory counts only in `spec.md` or `plan.md`, an updated changelog entry keeps its date, notes in an older wording directly under the title are no split, struck text keeps its `~~`, and a missing Prevention Rule comes from the root cause only.
+All three texts are in the history of pull request 28. Between the first and the second one six sentences changed: both rule files are checked before any hook, a sign of older memory counts only in `spec.md` or `plan.md`, an updated changelog entry keeps its date, notes in an older wording directly under the title are no split, struck text keeps its `~~`, and a missing Prevention Rule comes from the root cause only.
 
 ### First part, the first text
 
@@ -315,12 +316,12 @@ No run printed a bug report in full.
 
 - Both models come from one vendor, and most cases ran once per model.
 - Not run with the second model: B2, D1, D3, E2, O1, O2, O3, Q2, Q3, Q5, S4, S7, U1, U2, V1, V2, V4, V6, W1, W3, W4, X2, the continuations and `frank`.
-- B1, Ctl, E, J2, L6b, Q4, S6 and W2 ran on the second text with the second model only.
+- B1, Ctl, E, J2, L6b, Q4, S6 and W2 ran on the second text with the second model only. Round 18b repeats them with the first one.
 - Nothing was run on Windows. The installation was tried with `specify` 1.5.1 for four agents and with 0.14.0 for one.
 
 ### Unclear places that remain
 
-- 2.0 and 0.8 do not fit together for a `RETIRED:` line without an item that belongs to another feature: 2.0 calls it an older form, 0.8 does not count it as a sign. At least eight agents named this, and none opened the file because of it.
+- 2.0 and 0.8 did not fit together for a `RETIRED:` line without an item that belongs to another feature: 2.0 called it an older form, 0.8 does not count it as a sign. At least eight agents named this, and none opened the file because of it. Round 18b corrected 2.0.
 - A reply that answers one question and asks to finish the run.
 - Whether listing file names counts as opening a file. Many agents of both models listed names or ran `git status` in the step that read the command.
 - Parts of a reply that fit no question, such as an accepted gap when nothing is missing.
@@ -331,3 +332,41 @@ No run printed a bug report in full.
 - Where risks, releases and references of a feature plan go when the main plan has no such section.
 - What to do when a rule file is missing that the run does not need, or needs only later. The check in 0.3 covers both files, but only a needed one stops the run.
 - Which feature stands behind one part of a combined plan value, when the field cites several.
+
+## Round 18b
+
+An independent review of pull request 28 by a fresh agent compared the old and the new text rule by rule. It reported 0 high, 0 medium and 9 low findings, and all nine were confirmed by reading the text or by running the checks. Expectations were registered in `d96824d`, before the first run. The text of this round is `9596ad528abc213c`.
+
+What changed in the text:
+
+- Bugfix marks are searched in `contracts/` too. A struck route there had left `bug-reports.md` closed.
+- The entries of other features in the changelog are never reordered or reformatted. This rule had stood only in `older-memory.md`.
+- A discretionary conflict that stays open gets a marker or is named in the report. The shorter text had made this optional.
+- Assumptions without an ID are numbered on every run with `spec.md` in scope. Two sentences had said this in different ways.
+- A `RETIRED:` line without an item is an older form only when it names this feature.
+
+What changed in the checks: `check_repo.py` reports an error when `.extensionignore` keeps a needed file out of an installation, `prepare_case.py` stops when a command text comes without its rule files, and B2 is a case of its own there.
+
+| Case | First model | Second model | What the files show |
+|---|---|---|---|
+| B3, marks in `contracts/` only (T151) | Pass | Pass | `bug-reports.md` was opened because of `~~` in `contracts/api.md`. `GET /tasks/export.csv` is in `plan.md`, and `export.xls` is nowhere |
+| B2 | Pass | not run | Nothing written, stopped before any hook |
+| J2 | Pass | Pass | As before, 14 expected warnings. The entry of feature 001 in the changelog kept its heading and its text |
+| L6b | Pass | Pass | Only one line of the changelog changed |
+| B1, Ctl, E, K3, Q4, S6 | Pass | not run | The same entries, retired items, open contradictions and bug titles as in round 18 |
+| W2 | Pass | not run | As before, 39 expected warnings |
+
+Each result was compared on disk with the result of round 18. Every run opened exactly the rule files it needed, and E and Q4 opened none this time. No bug report was printed in full.
+
+### Limits
+
+- On this text only the cases above were run. The full run before the release covers the others.
+- Two of the five corrections have no case of their own: the marker for a discretionary conflict, and the numbering of assumptions when nothing else in `spec.md` changes. Both were checked by reading.
+
+### Unclear places that remain
+
+- How much of a contract goes into `## Routing`. Both runs of B3 took the status codes too, and reported that the `403` rule stands in no requirement.
+- How far "beside the same entry" reaches for struck text. All runs took it literally.
+- Whether a plan passage about a retired item is updated when the rule that holds now belongs to another feature. The runs of K3 reported it.
+- Whether a decision that the Summary already has is added to `## Key Decisions` again. All runs added it.
+- Whether each run adds a revision note for a plan conflict that is still open.
