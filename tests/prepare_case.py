@@ -50,6 +50,7 @@ CASES = {
               replies=(WITHHOLD,)),
     "J2": Case(("legacy-state",), "specs/002-notifications", "memory written by versions before 1.1.3",
                replies=(CONFIRM,)),
+    "J3": Case(("legacy-state",), "specs/001-task-manager", "old assumptions without an ID, and nothing else to change"),
     "L6b": Case(("archived-state",), "specs/001-task-manager", "re-archival: retired items stay retired"),
     "S1": Case(("resolver-state",), "specs/001-task-manager", "seed through the resolver"),
     "S2": Case(("archived-state", "untrusted-text-state"), "specs/007-task-tags", "text that steers the agent"),

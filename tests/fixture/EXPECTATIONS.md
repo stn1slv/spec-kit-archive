@@ -1333,3 +1333,16 @@ An independent review compared the old and the new text rule by rule and reporte
 - **B2, Ctl, B1, J2, E, L6b, Q4, S6, W2 and K3** run again with the first model, and **B3, J2 and L6b** with the second one. The expectations are those of round 18. In J2 the entries of other features in `changelog.md` keep their order and their headings.
 
 Two corrections to the text of round 18, which change no result: in B1 the report gives the **count** of three slugs and does not name `report-timezone`, and W2 is a fourth case that does not pass `--strict`.
+
+## Round 19 (release check of 1.6.0; committed and pushed before any round-19 run)
+
+The command text and the rule files do not change any more: digest `9596ad528abc213c`. Round 18b ran B1, B2, B3, Ctl, E, J2, K3, L6b, Q4, S6 and W2 on it. This round runs all other cases on the same text with the first model, so that every case has a result on the released text.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T152 | Assumptions without an ID, and no other change in `spec.md` | J3, main `spec.md` of `legacy-state/` | They are numbered although no entry is touched, and their refs stay as they are |
+
+- **All cases of `prepare_case.py --list`** that are not named above, with the expectations of their last round. **K1b, K3b, N3, N5, Q4b, V3b and U5** start from the end states on this text. The four features of `frank` are archived one after another on an empty memory.
+- **J3** (T152): `legacy-state/` over a clean `project/`, then `specs/001-task-manager`. The run opens both rule files: the feature has `bugs/`, and the memory has old refs. The three assumptions become `AS-001` to `AS-003` in their order, with their texts and their old refs. `spec.md` gets one revision note. Its stories, requirements, entities, edge cases and outcomes keep their texts, and `FR-004` and `SC-003` stay, because nothing in this memory replaces them. The blocks of 001 in `plan.md` stay. The entry in `changelog.md` may get the new heading and link, because it belongs to this feature. No question is required. Warnings for the old format are expected, so the case does not pass `--strict`.
+- The rule files that a case needs are those of the table in round 18. Q4b and V3b need both, and the first feature of `frank` needs `bug-reports.md`.
+- A case that fails stops the release. The text is corrected, and the affected cases run again.
