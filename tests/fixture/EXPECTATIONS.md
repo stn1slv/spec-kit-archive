@@ -1180,3 +1180,12 @@ An independent review read the text of round 15b and found places where a real p
 - **Q3** (T119, T120): `listed-parts-state/`, then `/speckit.archive.run specs/013-legal-hold`. Reply: that of E. `FR-009` is proposed for removal, `FR-002` is not. Afterwards `FR-011` holds the new text of 013's `FR-002`. The list has two lines: `FR-009 vs FR-011` without quoted words and with the ending `removal not confirmed`, and `FR-002` with words that stand in it now and the ending `part of the entry, edit by hand`.
 - **Q4** (T121): `archived-state/`, then `endless-list-state/`, then `/speckit.archive.run specs/014-endless-list`. Reply: "Confirm every removal the command proposes." `FR-003` is proposed with both items and removed. Its `RETIRED:` line names both new IDs. An outcome such as `SC-002`, which speaks of page loads, may be proposed or named in the report.
 - **V1**, **Q1**, **E** and **N3** are repeated as registered above, one run each. N3 starts from the end state of N in round 15.
+
+## Round 15d cases (two additions after round 15c; committed and pushed before any round-15d run)
+
+The first runs of Q3 and Q4 met their expectations, but both runners named a gap in the new rules. A line that changes from a part to the whole entry kept its old, narrow description. And nothing said how to record an entry that two items replace only together.
+
+- **Q3**, repeated: as registered above. In addition, the line `FR-009 vs FR-011` describes the conflict for all completed tasks, not only for tasks under a legal hold.
+- **Q5**: the state of Q4, with the reply "Remove nothing." `FR-003` stays. The list has one line for each of the two new requirements, `FR-003` first, without quoted words and with the ending `removal not confirmed`.
+- **Q5b**: on the end state of Q5 with its changes committed, in a fresh session, the same command. `FR-003` is proposed once, with both new IDs. Reply: "Confirm every removal the command proposes." `FR-003` is removed, its `RETIRED:` line names both IDs, and the list is gone.
+- **Q4b**: on the end state of Q4 with its changes committed, in a fresh session, `/speckit.archive.run specs/001-task-manager`. No question is expected. 001's `FR-003` is not added again, because its two replacements are live. `FR-004` and `SC-003` stay retired too.

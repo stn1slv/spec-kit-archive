@@ -110,6 +110,8 @@ CASES = {
     "Q4": Case(("archived-state", "endless-list-state"), "specs/014-endless-list",
                "two items replace one entry only together",
                replies=("Confirm every removal the command proposes.",)),
+    "Q5": Case(("archived-state", "endless-list-state"), "specs/014-endless-list",
+               "two items replace one entry together, and the user keeps it", replies=("Remove nothing.",)),
 }
 
 
