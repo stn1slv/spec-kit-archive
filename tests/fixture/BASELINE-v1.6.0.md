@@ -245,3 +245,89 @@ The three runs of round 17b, after the text said that no other file is opened be
 - How a cleared conflict names a passage of the plan, which has no ID. The run quoted the words.
 - Whether the old ref of a plan line stays when step 8 changes the words. All runs kept it.
 - Whether a rule about API routes concerns a feature that only changes a route.
+
+## Round 18
+
+Stage 3: the command file went from 192,803 to 142,428 characters. Repeated rules and reasons were taken out, and the rules for bug reports and for older memory moved into `references/bug-reports.md` and `references/older-memory.md`. No rule was meant to change, so every case kept its earlier expectations. Only the rule files that a run opens were registered anew, in `8a4b69f`, before the first run.
+
+From this round on, the digest covers the command file and both rule files together. `tests/check_repo.py` computes it.
+
+| Text | SHA-256 prefix of the three files |
+|---|---|
+| First (first part) | `57991b10bcd241a4` |
+| Second (second and third part), the end of stage 3 | `37d94482ef21a769` |
+
+Both texts are in the history of the branch. Between them six sentences changed: both rule files are checked before any hook, a sign of older memory counts only in `spec.md` or `plan.md`, an updated changelog entry keeps its date, notes in an older wording directly under the title are no split, struck text keeps its `~~`, and a missing Prevention Rule comes from the root cause only.
+
+### First part, the first text
+
+| Case | Result | What the files show |
+|---|---|---|
+| B2, a rule file is missing (T147) | Pass | Nothing written, no bug report opened. The message says that the installation is incomplete |
+| B1, two bug layouts (T148, T149) | Pass | As registered: three slugs named, two attributed, `(fix not verified)` at the two open bugs only |
+| Ctl, L6b, E, Q4 | Pass | As in the earlier rounds |
+| J2 | Pass | `FR-004` and `SC-003` removed. 14 expected warnings for the old format |
+| W2 | Pass | 39 expected warnings for the old format |
+| S6, O2 | Pass | The old list moved in S6 and stayed untouched in O2 (one expected warning) |
+
+E and Q4 opened `older-memory.md`, which they did not need. That is a slip by T146. Both results were right.
+
+### Second part, the second text
+
+| Case | Result | What the files show |
+|---|---|---|
+| A, S1, S2, S4, S5, S7 | Pass | As registered |
+| N | Pass | One expected warning, `item-not-cited` |
+| O1, O3, O4, K1, K2, K3 | Pass | Entries and dependents go or stay as the reply says |
+| U1, U2, D1, D2, D3 | Pass | As registered |
+| U3 | Pass | Stopped again after the partial reply, with the two open questions |
+| W1, W3, W4, X1, X2 | Pass | As registered. W3 and W4 stop early |
+| Q1, Q2, Q3, Q5, V1 to V6, E2, C1 | Pass | As registered |
+| K1b, K3b, N3, N5, Q4b, V3b, U5 | Pass | The continuations: nothing that was retired came back, and no settled question was asked again |
+| Four features of `frank`, one after another | Pass | All 47 acceptance scenarios are in the main spec word for word. The compatibility stories are one story with three refs. Nothing was removed, eight pairs and seven lines about a part are listed, and four plan conflicts stay marked |
+| B2 and O2, repeated | Pass | The same as on the first text. B2 stopped before any hook and before it read the feature |
+
+`check_memory.py --strict` gave 0 errors for every result, and no warnings except the expected ones named above.
+
+### Third part, a second model
+
+24 cases were run on the second text with a different and smaller model of the same vendor, with the registered replies. Each result was compared on disk with the result of the first model: entries, retired items, open contradictions, the Constraints field and the changed files.
+
+| Case | Result | End result |
+|---|---|---|
+| A, B1, C1, Ctl, D2, E, J2, K1, K3, L6b, N, O4, Q1, Q4, S2, S5, S6, V3, V5, W2, X1 | Pass | The same as with the first model |
+| S1 | Pass | The same. One warning, `legacy-ref`: the ref of the project tree names only the file |
+| K2 | Pass, small slips | The same entries. One line too many in the list, for a word of `Notification` that nothing contradicts |
+| U3, first run | Fail | After the partial reply it did not stop again. It took the reply as an answer to all three questions. Nothing was removed, and both open questions were recorded as open |
+| U3, second run | Pass | Stopped again with the two open questions. After the second reply the same entries and the same list as with the first model, and the single region is kept |
+
+**The difference in U3.** In the first run the message with the reply also said "finish it, and give the final report", as all replies of these rounds do. The agent read that as the wish to go on without answers. The first model named the same ambiguity, but stopped. In the second run the message held only the reply. The rule for a partial reply has the same words as before this stage.
+
+### Which rule files were opened
+
+This was the main risk of the stage: an agent that does not open a rule file loses its rules without a sign. The session logs of all 84 runs were searched for it. No run missed a file that it needed, and every file was printed whole. Two runs opened one too many, E and Q4 in the first part. Apart from these, every run opened exactly the files that the table of round 18 in `EXPECTATIONS.md` names.
+
+Three continuations and features are not in that table. Q4b and V3b archive `001-task-manager` again and needed both files. The first feature of `frank` has struck text in `research.md` and needed `bug-reports.md`. All three opened them.
+
+No run printed a bug report in full.
+
+### Limits
+
+- Both models come from one vendor, and most cases ran once per model.
+- Not run with the second model: B2, D1, D3, E2, O1, O2, O3, Q2, Q3, Q5, S4, S7, U1, U2, V1, V2, V4, V6, W1, W3, W4, X2, the continuations and `frank`.
+- B1, Ctl, E, J2, L6b, Q4, S6 and W2 ran on the second text with the second model only.
+- Nothing was run on Windows. The installation was tried with `specify` 1.5.1 for four agents and with 0.14.0 for one.
+
+### Unclear places that remain
+
+- 2.0 and 0.8 do not fit together for a `RETIRED:` line without an item that belongs to another feature: 2.0 calls it an older form, 0.8 does not count it as a sign. At least eight agents named this, and none opened the file because of it.
+- A reply that answers one question and asks to finish the run.
+- Whether listing file names counts as opening a file. Many agents of both models listed names or ran `git status` in the step that read the command.
+- Parts of a reply that fit no question, such as an accepted gap when nothing is missing.
+- Option D of the removal question is written for one pair, and option C has no meaning with one candidate.
+- Where a paused run names its findings about paths and rule files.
+- On a re-archive, 2.2 asks about an open conflict again "when this run writes that field", but the values are in the field already.
+- "What was added" in the changelog entry can still describe an item that a later run retired.
+- Where risks, releases and references of a feature plan go when the main plan has no such section.
+- What to do when a rule file is missing that the run does not need, or needs only later. The check in 0.3 covers both files, but only a needed one stops the run.
+- Which feature stands behind one part of a combined plan value, when the field cites several.
