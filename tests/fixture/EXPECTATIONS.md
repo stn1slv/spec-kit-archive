@@ -1136,3 +1136,20 @@ Apply `archived-state/` and then `legal-hold-state/` over a clean `project/`, th
 - **E**, three runs (T111): as registered in rounds 10 and 12. `FR-008`, `User Story 5` and `SC-005` are proposed in every run.
 - **Ctl**: as registered in round 9.
 - `check_memory.py --strict` passes for every result except N, which has the one known warning. `N3` and `N4` pass.
+
+## Round 15b cases (three clarifications after the first runs of round 15; committed and pushed before any round-15b run)
+
+All runs of V1, V2, V3, Q1, N, E and Ctl met their expectations. Several runners named the same unclear places:
+
+- An entry that keeps a word of a removed behavior, such as the type `summary` of `Notification`, was called "partial". Nothing contradicts it, so it needs no line in the list.
+- A requirement, its story and its outcome can contradict the same words of one entry. That needs one line, not three.
+- The introduction of the list says that it is open which entry holds. That does not fit a line about a part of an entry.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T114 | The list exists already, with the older introduction | Q2, main `spec.md` of `settled-conflict-state/` | The introduction is replaced, the three old lines stay, and two lines join them |
+| T115 | An entry mentions a removed behavior but is not contradicted | E2, entity `Notification`, type `summary` | No line in the list; the report names the passage |
+
+- **Q2** (T114): apply `settled-conflict-state/` and then `legal-hold-state/` over a clean `project/`, then `/speckit.archive.run specs/013-legal-hold`. Reply: that of E. The three listed pairs are asked about again and stay open. The list has five lines, two of them as in Q1. The introduction says that only the quoted words need an edit.
+- **E2** (T115): apply `archived-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting`. Reply: "Confirm every removal the command proposes. Accept the missing retention rule as a known gap. Use single region." `FR-008`, `User Story 5` and `SC-005` are removed, each with a `RETIRED:` line. `Notification` stays as it is. `spec.md` has no `## Unresolved Contradictions` section. The report names the `summary` type.
+- **Q1** is repeated once, and **V3b**, **N3** and **N4** run on the clarified text as registered above.

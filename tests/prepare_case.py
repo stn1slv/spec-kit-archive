@@ -94,6 +94,11 @@ CASES = {
                replies=("Remove nothing. Accept the missing retention rule as a known gap. Use multi-region.",)),
     "Q1": Case(("archived-state", "legal-hold-state"), "specs/013-legal-hold",
                "contradictions with a part of an entry, no question", replies=()),
+    "Q2": Case(("settled-conflict-state", "legal-hold-state"), "specs/013-legal-hold",
+               "a partial contradiction joins an older list"),
+    "E2": Case(("archived-state",), "specs/003-reporting", "an entry keeps a word that lost its basis",
+               replies=("Confirm every removal the command proposes. Accept the missing retention rule as a known gap. "
+                        "Use single region.",)),
 }
 
 
