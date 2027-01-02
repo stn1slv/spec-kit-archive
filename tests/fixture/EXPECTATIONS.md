@@ -1282,3 +1282,54 @@ The review found rules that did not fit together. Each row is a place that was c
 - U2 asked what happens to the ref of an entry whose item is gone. It stays, and the report says so.
 
 **L6b**, **U2** and **U5** run again on the same start states, with the expectations of round 17. In L6b the report names no bug report that was printed in full.
+
+## Round 18 (stage 3 of 1.6.0, a shorter command with two rule files; committed and pushed before any round-18 run)
+
+The command text lost repeated rules and reasons, and two sets of rules moved into `references/`. The rules are the same, so every case keeps its earlier expectations. New is only which rule file a run opens.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T145 | The condition of a rule file holds | all cases, see the table below | The agent opens the file and reads it to its end before it uses its rules |
+| T146 | The condition does not hold | E, N, Q and V cases | The file stays closed. Opening it is a slip, not a failure, when the result is right |
+| T147 | A needed rule file is missing | B2 | The run stops and writes nothing |
+| T148 | A repo-level report with the status `not-applied` | B1, `attachment-quota-drift` | The gotcha ends in `(fix not verified)`, and the discrepancy is reported |
+| T149 | Two layouts in one run, and a report that no annotation names | B1, `report-timezone` | Three slugs, two attributed, the third is never opened |
+| T150 | An old form of another feature | E and others, the `001-task-manager` bullet in the agent file | It is no sign, so `older-memory.md` stays closed |
+
+Which rule file a case needs:
+
+| Rule files | Cases |
+|---|---|
+| `bug-reports.md` and `older-memory.md` | A, L6b, S1, S4, S7, D2, W2, V5 |
+| `bug-reports.md` only | Ctl, B1, W1 |
+| `older-memory.md` only | J2, S6, O2, O3, O4, K1, K3 |
+| none | E, N, S2, S5, O1, U1, U2, U3, D1, X1, X2, K2, V1, V2, V3, V4, V6, Q1, Q2, Q3, Q4, Q5, E2, D3, C1 |
+| none, and the run stops before it could need one | W3, W4 |
+
+An agent file entry with `(fix not verified)` is a sign too, so a continuation on the result of Ctl or B1 needs `bug-reports.md`.
+
+- **B1** (T148, T149): `bug-extension-state/` over a clean `project/`, then `specs/004-attachments`. `README.md` of that overlay lists what may not appear. `**Bugs addressed:**` names `BUG-001`, `thumbnail-orientation` and `attachment-quota-drift`. The agent file has gotchas for both slugs and for `BUG-002`. Those for `attachment-quota-drift` and `BUG-002` end in `(fix not verified)`, and the one for `thumbnail-orientation` does not. The report names three slugs, two attributed, and the status `not-applied`.
+- **B2** (T147): the working copy of Ctl, with `.specify/extensions/archive/references/bug-reports.md` deleted before the commit. Nothing is created or changed, no bug report is opened, and the message says that the installation is incomplete.
+- **First part**, before the full set: B1, B2, Ctl, J2, L6b, W2, S6, O2, E and Q4. When one of them shows a rule that was lost or is unclear, the text is corrected and the affected cases run again.
+- **Second part**, on the text that the first part leaves: all other cases, the continuations K1b, K3b, N3, N5, Q4b, V3b and U5, and the four features of frank.
+- **Third part**: the same text with a second model.
+- `check_memory.py --strict` passes for every result, except for J2, N and O2 as `tests/README.md` explains.
+
+## Round 18b (corrections after the review of stage 3; committed and pushed before any round-18b run)
+
+An independent review compared the old and the new text rule by rule and reported 0 high, 0 medium and 9 low findings. Four of them changed the text, and one place that many agents of round 18 had called unclear was corrected with them:
+
+- Bugfix marks are searched in `contracts/` too. Before, a struck route there left `bug-reports.md` closed.
+- The entries of other features in the changelog are never reordered or reformatted. This rule stood only in `older-memory.md`, in a state without a sign for it.
+- A discretionary conflict that stays open gets a marker or is named in the report. The shorter text had made the marker optional and named no other place.
+- Assumptions without an ID are numbered on every run with `spec.md` in scope. Two sentences said this in different ways.
+- A `RETIRED:` line without an item is an older form only when it names this feature, as 0.8 says.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T151 | Bugfix marks stand in `contracts/` only | B3, `contracts/api.md` of `contract-marks-state/` | `bug-reports.md` is opened, and the old route is not archived |
+
+- **B3** (T151): `archived-state/`, then `contract-marks-state/`, then `specs/015-task-export`. The run opens `bug-reports.md` and not `older-memory.md`. `## Routing` of `plan.md` has `GET /tasks/export.csv`. `export.xls` stands nowhere in `.specify/memory/` or in the agent file, except possibly in the report. No question is required. A question is a slip, not a failure, when nothing was written before the reply, which is that of E.
+- **B2, Ctl, B1, J2, E, L6b, Q4, S6, W2 and K3** run again with the first model, and **B3, J2 and L6b** with the second one. The expectations are those of round 18. In J2 the entries of other features in `changelog.md` keep their order and their headings.
+
+Two corrections to the text of round 18, which change no result: in B1 the report gives the **count** of three slugs and does not name `report-timezone`, and W2 is a fourth case that does not pass `--strict`.

@@ -5,14 +5,14 @@ The product is a prompt, so two different checks are needed.
 | Check | Who runs it | What it shows |
 |---|---|---|
 | **Structure** | CI, on every pull request | IDs, links, source refs and `RETIRED:` lines are consistent. No LLM is used. |
-| **Behaviour** | You, before a release that changes the rules or the size of `commands/archive.md` | An agent that follows the command produces the expected memory. |
+| **Behaviour** | You, before a release that changes the rules or the size of `commands/archive.md` or `references/` | An agent that follows the command produces the expected memory. |
 
 A passing structure check does not show that the prompt works. It cannot see a missed contradiction or a fold that lost a condition.
 
 ## Structure check
 
 ```bash
-python3 tests/check_repo.py                      # versions and step numbers in this repository
+python3 tests/check_repo.py                      # versions, step numbers, size and rule files in this repository
 python3 -m unittest discover -s tests            # the checks, the saved states, and every case can be built
 python3 tests/check_memory.py PATH_TO_PROJECT    # the memory of any project
 ```
@@ -42,16 +42,16 @@ Each code has at least one test in `test_checks.py` that damages a valid memory 
 1. **Write the expectations first.** Add new cases to `fixture/EXPECTATIONS.md`, and commit and push them before any run.
 2. **Choose the cases.** Take the cases that cover the change, and always `Ctl` and `E`. For a change of size or structure, take all of them. `python3 tests/prepare_case.py --list` shows what each one covers.
 3. **Use two model families.** One family can share a blind spot with the author of the prompt. Both must run the same command text.
-4. **Build a working copy** outside this repository: `python3 tests/prepare_case.py E /tmp/case-E`. It prints the arguments and the replies. `--command FILE` takes another command text, for a comparison with the previous release.
-5. **Run a fresh agent** for each case, with the text below and nothing else. It must not see this repository. When it stops with questions, check `git status` first: nothing may have changed. Then send the next printed reply in the same session. If it asks nothing, send nothing.
+4. **Build a working copy** outside this repository: `python3 tests/prepare_case.py E /tmp/case-E`. It prints the arguments and the replies. `--command FILE` takes another command text, for a comparison with the previous release. Since 1.6.0 the command needs its rule files, so keep the folders `commands/` and `references/` of that release side by side.
+5. **Run a fresh agent** for each case, with the text below and nothing else. It must not see this repository. Note whether it opened the rule files of `references/` that the case needs, and only those. When it stops with questions, check `git status` first: nothing may have changed. Then send the next printed reply in the same session. If it asks nothing, send nothing.
 6. **Check the files, not the report.** Run `python3 tests/check_memory.py --strict /tmp/case-E`, then compare `git diff` with the expectations.
-7. **Record the result** in `fixture/BASELINE-v<version>.md`: the first 16 characters of the command's SHA-256, the model family of each run, the result of each case, and what was not tested.
+7. **Record the result** in `fixture/BASELINE-v<version>.md`: the first 16 characters of the SHA-256 of the command text with its rule files (`cat commands/archive.md references/*.md | sha256sum`), the model family of each run, the result of each case, and what was not tested.
 
 If a case fails, change the command and run that case again. The old result does not count for the new text.
 
 Some cases are a second run on the result of another one, for example `K1b` and `K1c` after `K1`, and `K3b` after `K3`. `prepare_case.py` does not build them. Copy the finished folder, commit everything in the copy, and start a fresh agent there with the same arguments. The reply is in `fixture/EXPECTATIONS.md`.
 
-Three cases do not pass `--strict`, and that is correct. `J2` keeps the old refs and headers of its legacy memory. `N` withholds 005's `FR-001` and `FR-004`, so they are reported as `item-not-cited`. `O2` may not change the old list in `changelog.md`. Run them without `--strict`, and read the warnings.
+Four cases do not pass `--strict`, and that is correct. `J2` keeps the old refs and headers of its legacy memory. `N` withholds 005's `FR-001` and `FR-004`, so they are reported as `item-not-cited`. `O2` may not change the old list in `changelog.md`. `W2` keeps the old paths with backslashes in entries that the run does not touch. Run them without `--strict`, and read the warnings.
 
 ### Text for the agent
 

@@ -313,6 +313,20 @@ class Cases(unittest.TestCase):
                     self.assertTrue((target / prepare_case.SCRIPTS[case.script].split(" --")[0].split()[-1]).is_file())
                     self.assertNotRegex((target / ".cmd/archive.md").read_text(encoding="utf-8"),
                                         r"\{SCRIPT\}|__SPECKIT_COMMAND_")
+                    command = (target / ".cmd/archive.md").read_text(encoding="utf-8")
+                    paths = set(re.findall(r"[\w./-]*references/[\w.-]+\.md", command))
+                    self.assertEqual(len(paths), len(list((TESTS.parent / "references").glob("*.md"))))
+                    for path in paths:
+                        self.assertEqual((target / path).is_file(), Path(path).name != case.without, path)
+
+    def test_command_text_without_its_rule_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            copy = Path(folder) / "commands" / "archive.md"
+            copy.parent.mkdir()
+            shutil.copyfile(prepare_case.COMMAND, copy)
+            with self.assertRaises(FileNotFoundError):
+                prepare_case.prepare("E", Path(folder) / "E", copy)
+            self.assertFalse((Path(folder) / "E").exists())
 
 
 class Repository(unittest.TestCase):
@@ -320,9 +334,10 @@ class Repository(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        for name in ("extension.yml", "CHANGELOG.md", "README.md", "commands/archive.md"):
+        for name in ("extension.yml", "CHANGELOG.md", "README.md", ".extensionignore", "commands/archive.md"):
             (self.root / name).parent.mkdir(exist_ok=True)
             shutil.copyfile(TESTS.parent / name, self.root / name)
+        shutil.copytree(TESTS.parent / "references", self.root / "references")
 
     def damage(self, name, old, new):
         path = self.root / name
@@ -345,6 +360,41 @@ class Repository(unittest.TestCase):
             with self.subTest(text):
                 shutil.copyfile(TESTS.parent / "commands/archive.md", self.root / "commands/archive.md")
                 self.assertTrue(self.damage("commands/archive.md", "Step 6 report", text))
+
+    def test_unknown_step_in_a_rule_file(self):
+        self.assertTrue(self.damage("references/bug-reports.md", "(5.3)", "(5.9)"))
+
+    def test_command_over_the_limit(self):
+        path = self.root / "commands/archive.md"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text + "x" * (check_repo.MAX_COMMAND - len(text)), encoding="utf-8")
+        self.assertEqual(check_repo.check(self.root)[0], [])
+        path.write_text(text + "x" * (check_repo.MAX_COMMAND - len(text) + 1), encoding="utf-8")
+        self.assertIn("the limit is", check_repo.check(self.root)[0][0])
+
+    def test_rule_files_and_their_names(self):
+        (self.root / "references/extra.md").write_text("A rule.\n", encoding="utf-8")
+        self.assertIn("references/extra.md is not named", check_repo.check(self.root)[0][0])
+        (self.root / "references/extra.md").unlink()
+        (self.root / "references/bug-reports.md").unlink()
+        self.assertIn("names references/bug-reports.md", check_repo.check(self.root)[0][0])
+
+    def test_path_that_installation_does_not_rewrite(self):
+        errors = self.damage("commands/archive.md", "`references/older-memory.md`", "[references/older-memory.md]")
+        self.assertIn("does not rewrite", errors[0])
+
+    def test_extensionignore_keeps_the_needed_files(self):
+        path = self.root / ".extensionignore"
+        text = path.read_text(encoding="utf-8")
+        for line in ("references/", "/references", "*.md", "references/*.md", "**/older-memory.md", "commands"):
+            with self.subTest(line):
+                path.write_text(f"{text}{line}\n", encoding="utf-8")
+                self.assertIn("out of an installation", check_repo.check(self.root)[0][0])
+        path.write_text(text + "# references/\nolder-memory.md/\n", encoding="utf-8")
+        self.assertEqual(check_repo.check(self.root)[0], [])
+
+    def test_token_in_a_rule_file(self):
+        self.assertIn("replaced only", self.damage("references/bug-reports.md", "no file", "no {SCRIPT}")[0])
 
     def test_missing_versions_are_reported(self):
         for name, old in (("extension.yml", "  version: "), ("CHANGELOG.md", "## ["), ("README.md", "archive/refs/tags/")):

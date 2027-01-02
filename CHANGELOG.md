@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The report names earlier features that are not in memory.** A feature that was archived out of order was not compared with them, and nothing said so.
 - **A rule for some cases only stays separate.** An item such as "the legal officer is also notified about tasks under a legal hold" was folded by some runs and kept apart by others.
 - **The report counts a feature's own earlier entries apart.** On a second archival they were counted as folded. The command now recognizes them by their content, so an entry is not overwritten when the feature has numbered its items anew.
+- **The command file is about a quarter shorter.** It had grown to 192,160 characters, and some tools read only a part of such a file. Repeated rules and reasons that are not needed to apply a rule are gone. Rules that only some projects need are in two new files: `references/bug-reports.md` for features with bug reports, and `references/older-memory.md` for memory that an older version wrote. The command reads them when it finds such reports or such entries, and stops when a needed file is missing. Apart from a few clarifications, the rules are the same.
 - **The same number in two specs is no finding.** Features number their requirements from 1. The command still gives new numbers, but no longer reports this as a conflict.
 
 ### Fixed
