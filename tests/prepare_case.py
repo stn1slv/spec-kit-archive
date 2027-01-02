@@ -87,6 +87,31 @@ CASES = {
                "the newer entry loses together with its dependents",
                replies=("Keep the daily summary. Remove the newer entries and everything that depends on them. Accept a "
                         "missing constitution statement as a known gap; do not choose between two conflicting values",)),
+    "V1": Case(("settled-conflict-state",), "specs/003-reporting", "a plan conflict that an earlier run settled"),
+    "V2": Case(("settled-conflict-state", "changed-region-state"), "specs/003-reporting",
+               "the feature states a new value after the conflict was settled"),
+    "V3": Case(("archived-state",), "specs/003-reporting", "the value of the feature wins a plan conflict",
+               replies=("Remove nothing. Accept the missing retention rule as a known gap. Use multi-region.",)),
+    "Q1": Case(("archived-state", "legal-hold-state"), "specs/013-legal-hold",
+               "contradictions with a part of an entry, no question", replies=()),
+    "Q2": Case(("settled-conflict-state", "legal-hold-state"), "specs/013-legal-hold",
+               "a partial contradiction joins an older list"),
+    "E2": Case(("archived-state",), "specs/003-reporting", "an entry keeps a word that lost its basis",
+               replies=("Confirm every removal the command proposes. Accept the missing retention rule as a known gap. "
+                        "Use single region.",)),
+    "V4": Case(("settled-conflict-state", "replaced-winner-state"), "specs/003-reporting",
+               "the value that won an earlier conflict is gone"),
+    "V5": Case(("settled-conflict-state", "both-regions-state"), "specs/001-task-manager",
+               "the field already holds both values for different parts"),
+    "V6": Case(("settled-conflict-state", "added-constraint-state"), "specs/003-reporting",
+               "a settled value beside a new item of the same field"),
+    "Q3": Case(("listed-parts-state",), "specs/013-legal-hold",
+               "a listed part reworded by hand, and a listed part that is replaced entirely now"),
+    "Q4": Case(("archived-state", "endless-list-state"), "specs/014-endless-list",
+               "two items replace one entry only together",
+               replies=("Confirm every removal the command proposes.",)),
+    "Q5": Case(("archived-state", "endless-list-state"), "specs/014-endless-list",
+               "two items replace one entry together, and the user keeps it", replies=("Remove nothing.",)),
 }
 
 
