@@ -112,6 +112,11 @@ CASES = {
                replies=("Confirm every removal the command proposes.",)),
     "Q5": Case(("archived-state", "endless-list-state"), "specs/014-endless-list",
                "two items replace one entry together, and the user keeps it", replies=("Remove nothing.",)),
+    "D3": Case(("archived-state",), "specs/005-shared-ownership --dry-run", "earlier features that are not in memory",
+               replies=()),
+    "C1": Case(("archived-state", "unfilled-constitution-state"), "specs/003-reporting",
+               "a constitution that is still the template",
+               replies=("Remove nothing; do not choose between two conflicting values",)),
 }
 
 

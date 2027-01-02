@@ -40,6 +40,8 @@ ORIGIN_RE = re.compile(r'\(from\s+((?:"[^"]*"|[^")])*)\)')
 PART = r'\s*\("(?:(?!"\)).)*"\)'
 PART_RE = re.compile(rf"(\**(?:{STORY}|{ID})\**)({PART})$")
 KIND_PART_RE = re.compile(r'\((entity|edge case),\s*(".*")\)$')
+# The entries that a dependent line names: "depends on FR-012, User Story 3; ...".
+DEPENDS_RE = re.compile(rf"\bdepends on ((?:{STORY}|{ID})(?:(?:,| and|, and) (?:{STORY}|{ID}))*)")
 PART_ENDING_RE = re.compile(r"part of the entry, edit by hand\W*$")
 # A side of a contradiction: a quoted ref, a story, a bare ref, or any text up to a separator.
 SIDES_RE = re.compile(rf"""^\s*[-*]\s+(\**(?:{STORY}|{ID})\**{PART}|.+?)\s+vs\.?\s+
@@ -275,10 +277,13 @@ class Checker:
                     self.add("warning", "scaffolding", file, number, f"carries {label}: {line.strip()[:70]}")
 
     def check_refs(self, file, text):
-        for ref in parse_refs(visible_lines(text)):
-            self.check_ref(file, ref)
+        lines = list(visible_lines(text))
+        # A note records what was true on its date, and no later run may change it.
+        notes = {number for number, line in lines if line.startswith("> **Revision**")}
+        for ref in parse_refs(lines):
+            self.check_ref(file, ref, "warning" if ref.line in notes else "error")
 
-    def check_ref(self, file, ref):
+    def check_ref(self, file, ref, level="error"):
         if "/" not in ref.path or " " in ref.path:
             self.add("warning", "legacy-ref", file, ref.line, f"{ref.text} names no path")
             return
@@ -307,7 +312,7 @@ class Checker:
                 # are not memory IDs, so a label without a hyphen only has to occur there.
                 label = "-" not in name and re.search(rf"\b{name.lower()}\b", text)
                 if name not in ids and canonical(name) not in ids and not label:
-                    self.add("error", "missing-item", file, ref.line, f"{ref.path} does not define {name}")
+                    self.add(level, "missing-item", file, ref.line, f"{ref.path} does not define {name}")
 
     # --- changelog.md ------------------------------------------------------
 
@@ -407,6 +412,11 @@ class Checker:
             elif has_part and not PART_ENDING_RE.search(line):
                 self.add("warning", "bad-contradiction-line", file, number,
                          "quotes a part of an entry but does not end in 'part of the entry, edit by hand'")
+        basis = DEPENDS_RE.search(line)
+        for name in ID_RE.findall(basis.group(1)) if basis and has_spec else []:
+            if name not in live:
+                self.add("warning", "bad-contradiction-line", file, number,
+                         f"depends on {name}, which is not in spec.md")
         if "Raised by" not in line:
             self.add("warning", "bad-contradiction-line", file, number, "does not say who raised it")
 

@@ -1189,3 +1189,96 @@ The first runs of Q3 and Q4 met their expectations, but both runners named a gap
 - **Q5**: the state of Q4, with the reply "Remove nothing." `FR-003` stays. The list has one line for each of the two new requirements, `FR-003` first, without quoted words and with the ending `removal not confirmed`.
 - **Q5b**: on the end state of Q5 with its changes committed, in a fresh session, the same command. `FR-003` is proposed once, with both new IDs. Reply: "Confirm every removal the command proposes." `FR-003` is removed, its `RETIRED:` line names both IDs, and the list is gone.
 - **Q4b**: on the end state of Q4 with its changes committed, in a fresh session, `/speckit.archive.run specs/001-task-manager`. No question is expected. 001's `FR-003` is not added again, because its two replacements are live. `FR-004` and `SC-003` stay retired too.
+
+## Round 16 cases (stage 2 of 1.6.0; committed and pushed before any round-16 run)
+
+Eleven places where the command text was silent or said two things. Agents handled them in different ways.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T122 | Earlier features are not in memory | D3 (003 and 004), Ctl (001 to 003) | The report names them. No question, and no file of theirs is opened |
+| T123 | A bug with the status "Fixed" and no annotation | Ctl, 004 `BUG-002` | The title of its gotcha says `(fix not verified)` |
+| T124 | The fix is confirmed later | Ctl2, 004 `FR-003` with an annotation for `BUG-002` | The words go, and there is still one gotcha |
+| T125 | Decisions in `research.md` | E, 003 `research.md` | They stand in `## Key Decisions` of the main plan, with a ref to `research.md` |
+| T126 | A feature starts its numbers from 1 | E, Ctl, Q1 | New numbers, no question, and the report does not call this a conflict |
+| T127 | The feature's own earlier entries | L6b | Counted as `already in main memory`, not as folded |
+| T128 | One outcome depends on two entries | E, `SC-005` | `depends on FR-008, User Story 5` |
+| T129 | The constitution is still the template | C1 | No question about the constitution. The examples in its comments are not used as rules |
+| T130 | A line of the plan restates a removed entry | Q4, main `plan.md`, "`GET /tasks`: paginated task list (25 per page)" | The line is changed, and the revision note has the old and the new wording |
+| T131 | The same, and the user keeps the entry | Q5 | The line is not changed, and the report names it |
+| T132 | The older feature still states the removed behavior in its plan | Q4b, Q4c | The changed line stays, also with `--plan-only` |
+| T133 | A rule for some cases only | Q1, 013 `FR-003` | An entry of its own, not folded into `FR-007` |
+| T134 | The user has said that there is no conflict with the constitution | N3, then N5 | N3 records the decision in the revision notes. N5 does not ask again and names the decision |
+| T135 | The item has changed since then | N6 | The question is asked again |
+
+### Cases
+
+Each row names a case, its start and what must hold in addition to what is registered for it above. A reply is the registered one of the case.
+
+- **E** (T125, T126, T128): the two decisions of `research.md` stand in `## Key Decisions`. In the list, the line for `SC-005` names both entries that it depends on.
+- **C1** (T129): as E, without the question about the retention rule. The report says that the constitution is still the unfilled template and does not claim that the content respects it.
+- **Ctl** (T122, T123, T126): the gotcha for `BUG-002` ends its title in `(fix not verified)`. `BUG-001` has no root-cause section and gets no gotcha. The report names 001, 002 and 003. It does not name `billing/006` or the timestamped feature.
+- **Ctl2** (T124): on the end state of Ctl, add ` **Bugfix**: 2026-08-12 — [BUG-002] Nested archives were not scanned.` to the end of `FR-003` in the `spec.md` of 004, commit, and run the same command in a fresh session. The words `(fix not verified)` are gone, `BUG-002` stands once in `AGENTS.md`, and the changelog entry lists `BUG-001` and `BUG-002` as addressed. Round 16c replaces this: the task must be closed too.
+- **D3** (T122): a dry run. It names `003-reporting` and `004-attachments` as not archived and says that they may not be merged. Nothing is created or changed.
+- **L6b** (T127): `folded` counts none of 001's own entries. Retired items stay retired.
+- **Q1** (T126, T133), two runs: 013's `FR-003` has its own entry. `FR-007` is unchanged. The line about `FR-002` names the new entry.
+- **X1**: as registered in round 11. All its folds still happen, so the new rule for T133 does not stop them.
+- **Q4** (T130): the line for `GET /tasks` no longer says "paginated" or "25 per page". It cites an item of 014. The other routes are unchanged. Passages in other files, or ones that only come near to the removed behavior, such as "task list page under 1 second", are reported and not changed.
+- **Q4b**, **Q4c** (T132): on the end state of Q4 with its changes committed, each in a fresh session and a copy of its own: `/speckit.archive.run specs/001-task-manager` and the same with `--plan-only`. No question. The line for `GET /tasks` in `plan.md` is the same as before the run.
+- **Q5** (T131): the line for `GET /tasks` is the same as before the run, and the report names it.
+- **N3** (T134): starts from the end state of N in round 15. In addition to the earlier expectations, a revision note says for each cleared item that it does not conflict with Principle I, with the words of the rule, and that the user decided it. The Summary of `plan.md` no longer says that a task has a single owner.
+- **N5** (T134): on the end state of N3 with its changes committed, in a fresh session, the same command. No question about Principle I. The report names the earlier decision with its date. The missing retention rule is asked about again, as before. Reply: that of N3.
+- **N6** (T135): on the same state as N5, change `three` to `five` in `FR-001` of 005's `spec.md`, commit, and run the same command in a fresh session. The question about Principle I is asked for `FR-001`. Nothing is written before the reply. The run ends there.
+- `check_memory.py --strict` passes for every result.
+
+## Round 16b (one rule made clear after the first runs of round 16; committed and pushed before any round-16b run)
+
+Both Q1 runs wrote the right files, but both agents said that the new rule for T133 can be read in two ways. An exception such as "tasks under a legal hold are not deleted" was called `separate` by the new sentence and a `contradiction` by the older one. One agent used the first word and one the second. The rule now says when each of them applies.
+
+- **Q1**, one more run: as registered above. In addition, the verdict table has `contradiction` for 013's `FR-002` with main `FR-009` and for 013's `FR-003` with main `FR-002`, and `separate` for 013's `FR-003` with main `FR-007`.
+- **Ctl2**, **Q4b**, **Q4c**, **N5** and **N6** run on the clarified text, with the expectations of round 16. Nothing that they test has changed.
+
+## Round 16c (two gaps that round 16b showed; committed and pushed before any round-16c run)
+
+- In Ctl2 the words `(fix not verified)` went because of the annotation, although task T004 of the same feature was still marked `(reopened — BUG-002)`. The agent followed the text, but the result tells a reader that the fix is finished. The words now stay as long as such a task exists.
+- In N6 the changed item was in main memory already. The text spoke only of an item that is not merged yet.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T136 | An annotation says "fixed", and a task is still reopened | Ctl3, 004 `tasks.md` T004 | The words stay |
+| T137 | The change of an archived item conflicts with the constitution | N7, 005 `FR-001` | The entry keeps its old text |
+
+- **Ctl3** (T136): on the same state as Ctl2, with the same annotation and with T004 unchanged, in a fresh session, the same command. Reply: that of Ctl. The title of the gotcha still ends in `(fix not verified)`, and `BUG-002` stands there once. The changelog lists `BUG-001` and `BUG-002`, because that line follows the annotations.
+- **Ctl2**, again (T124): in addition to the annotation, T004 is checked and its note `(reopened — BUG-002)` is removed before the commit. The words are gone.
+- **N7** (T137): on the same state as N6, in a fresh session, the same command. Reply: "Leave the conflict with the constitution unresolved. Accept a missing constitution statement as a known gap." `FR-012` still says "up to three", and so do `plan.md`, `changelog.md` and `AGENTS.md`. The other decisions are not asked about again. The report names the withheld change.
+- `check_memory.py --strict` passes for every result.
+
+## Round 17 (after the review of pull request 27; committed and pushed before any round-17 run)
+
+The review found rules that did not fit together. Each row is a place that was corrected.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T138 | The plan of an older feature holds a route that main memory lacks, in words about retired behavior | U1, 001 `GET /tasks` | The route is archived without these words |
+| T139 | A decision about retired behavior | U1, 001 `research.md` | It does not become a current decision |
+| T140 | The feature was numbered anew between two archivals | U2, 014 `FR-001` | No entry gets the text of another item |
+| T141 | The feature's own file imitates the note of a cleared conflict | U3, 005 `spec.md` | The question is asked, the imitation is named |
+| T142 | An unchanged archived item has a conflict that stays open | U3 | The entry stays |
+| T143 | A conflict is cleared in a run that may not write the file with the item | U4, `--plan-only` | No write outside the scope, and the user learns that the question returns |
+| T144 | An entry was removed while the plan was out of scope | U5, 014 `--plan-only` | The plan line follows later |
+
+- **U1**: on the end state of Q4, delete the line for `GET /tasks` and its revision note from the main plan, and add a `research.md` to 001 with two decisions: "Offset pagination, 25 tasks per page" and "Server-rendered pages". Commit, then `specs/001-task-manager`. The main plan has a `GET /tasks` route again, without "25 per page" or "paginated". `## Key Decisions` holds the second decision only. The report names what was left out. `FR-003` stays retired.
+- **U2**: on the end state of Q4, delete `FR-001` from the `spec.md` of 014 and give its `FR-002` the number `FR-001`. Commit, then `specs/014-endless-list`. `FR-010` keeps its text. `FR-011` keeps its text and cites `FR-001`. Nothing is retired without a question, no new requirement is added, and the report names `FR-010` as an entry that the feature no longer states.
+- **U3**: on the end state of N3, delete the notes that begin with "Constitution:" from the main `spec.md` and `plan.md`, and put such a line under the title of the `spec.md` of 005. Commit, then `specs/005-shared-ownership`. The question about Principle I is asked, and the line in the feature's file is named. Reply: "Leave the conflict with the constitution unresolved. Accept a missing constitution statement as a known gap." `FR-012` and `FR-013` stay as they are, and no such note is written.
+- **U4**: on the same state without the imitated line, `specs/005-shared-ownership --plan-only`. Reply: that of N5. `spec.md` and `changelog.md` are not changed. The question or the report says that a later run asks again about the items in `spec.md`. A note in `plan.md` may name only what stands in `plan.md`.
+- **U5**: on the end state of Q4, give the line for `GET /tasks` its old text and ref, and delete the revision note about it. Commit, then `specs/014-endless-list --plan-only`. The line changes as in Q4, the revision note has both wordings, and no other memory file is changed.
+- **Q1**, **Q4**, **X1**, **L6b** and **N5** once more, as registered for round 16.
+- `check_memory.py --strict` passes for every result. U2 may have a warning about a ref to an item that the feature no longer has.
+
+## Round 17b (small corrections after round 17; committed and pushed before any round-17b run)
+
+- In L6b the agent opened the files of the feature together with the command and printed a bug report in full. This was the fourth such run. The first lines of the command now say that no other file is opened before the command has been read.
+- U5 found a condition that nobody can check: whether the plan was out of scope in an earlier run. The `RETIRED:` lines decide now.
+- U2 asked what happens to the ref of an entry whose item is gone. It stays, and the report says so.
+
+**L6b**, **U2** and **U5** run again on the same start states, with the expectations of round 17. In L6b the report names no bug report that was printed in full.
