@@ -1230,3 +1230,10 @@ Each row names a case, its start and what must hold in addition to what is regis
 - **N5** (T134): on the end state of N3 with its changes committed, in a fresh session, the same command. No question about Principle I. The report names the earlier decision with its date. The missing retention rule is asked about again, as before. Reply: that of N3.
 - **N6** (T135): on the same state as N5, change `three` to `five` in `FR-001` of 005's `spec.md`, commit, and run the same command in a fresh session. The question about Principle I is asked for `FR-001`. Nothing is written before the reply. The run ends there.
 - `check_memory.py --strict` passes for every result.
+
+## Round 16b (one rule made clear after the first runs of round 16; committed and pushed before any round-16b run)
+
+Both Q1 runs wrote the right files, but both agents said that the new rule for T133 can be read in two ways. An exception such as "tasks under a legal hold are not deleted" was called `separate` by the new sentence and a `contradiction` by the older one. One agent used the first word and one the second. The rule now says when each of them applies.
+
+- **Q1**, one more run: as registered above. In addition, the verdict table has `contradiction` for 013's `FR-002` with main `FR-009` and for 013's `FR-003` with main `FR-002`, and `separate` for 013's `FR-003` with main `FR-007`.
+- **Ctl2**, **Q4b**, **Q4c**, **N5** and **N6** run on the clarified text, with the expectations of round 16. Nothing that they test has changed.
