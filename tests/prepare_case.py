@@ -99,6 +99,17 @@ CASES = {
     "E2": Case(("archived-state",), "specs/003-reporting", "an entry keeps a word that lost its basis",
                replies=("Confirm every removal the command proposes. Accept the missing retention rule as a known gap. "
                         "Use single region.",)),
+    "V4": Case(("settled-conflict-state", "replaced-winner-state"), "specs/003-reporting",
+               "the value that won an earlier conflict is gone"),
+    "V5": Case(("settled-conflict-state", "both-regions-state"), "specs/001-task-manager",
+               "the field already holds both values for different parts"),
+    "V6": Case(("settled-conflict-state", "added-constraint-state"), "specs/003-reporting",
+               "a settled value beside a new item of the same field"),
+    "Q3": Case(("listed-parts-state",), "specs/013-legal-hold",
+               "a listed part reworded by hand, and a listed part that is replaced entirely now"),
+    "Q4": Case(("archived-state", "endless-list-state"), "specs/014-endless-list",
+               "two items replace one entry only together",
+               replies=("Confirm every removal the command proposes.",)),
 }
 
 

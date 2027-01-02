@@ -96,6 +96,18 @@ MUTATIONS = [
     ("moved", SPEC, PAIR, PARTLY.replace("FR-002", "FR-004") + PAIR, "error", "resolved-contradiction"),
     ("moved", SPEC, PAIR, PARTLY + PARTLY.replace("exactly one owner", "a single owner") + PAIR,
      "error", "duplicate-contradiction"),
+    ("moved", SPEC, PAIR, PARTLY.replace(' ("exactly one owner")', "") + PAIR, "warning", "bad-contradiction-line"),
+    ("moved", SPEC, PAIR, PARTLY.replace("exactly one owner", "") + PAIR, "warning", "bad-contradiction-line"),
+    ("moved", SPEC, PAIR, PARTLY.replace("part of the entry, edit by hand", "removal not confirmed") + PAIR,
+     "warning", "bad-contradiction-line"),
+    ("moved", SPEC, PAIR, PARTLY.replace('FR-002 ("exactly one owner")', 'FR-004 ("shows "Done" to all")') + PAIR,
+     "error", "resolved-contradiction"),
+    ("moved", SPEC, PAIR, PARTLY.replace('FR-002 ("exactly one owner")', 'FR-004 ("a" and "b")') + PAIR,
+     "error", "resolved-contradiction"),
+    ("moved", SPEC, PAIR, PARTLY.replace('FR-002 ("exactly one owner")', 'FR-004 ("old vs new")') + PAIR,
+     "error", "resolved-contradiction"),
+    ("moved", SPEC, PAIR, PARTLY.replace('FR-002 ("exactly', 'Task (entity, "exactly')
+     + PARTLY.replace('FR-002 ("exactly one', 'Task (entity, "only one') + PAIR, "error", "duplicate-contradiction"),
 ]
 STATES = {"archived": ("archived-state",), "declined": ("declined-line-state",),
           "moved": ("declined-line-state",), "legacy": ("legacy-state",),
@@ -103,7 +115,11 @@ STATES = {"archived": ("archived-state",), "declined": ("declined-line-state",),
           "newer-dependents": ("declined-line-state", "newer-dependents-state"),
           "reminder-rules": ("archived-state", "reminder-rules-state"),
           "settled-conflict": ("settled-conflict-state", "changed-region-state"),
-          "legal-hold": ("archived-state", "legal-hold-state")}
+          "legal-hold": ("archived-state", "legal-hold-state"),
+          "replaced-winner": ("settled-conflict-state", "replaced-winner-state"),
+          "both-regions": ("settled-conflict-state", "both-regions-state"),
+          "added-constraint": ("settled-conflict-state", "added-constraint-state"),
+          "listed-parts": ("listed-parts-state",), "endless-list": ("archived-state", "endless-list-state")}
 
 
 class Memory(unittest.TestCase):
@@ -132,6 +148,8 @@ class Memory(unittest.TestCase):
         for name, codes in (("archived", []), ("moved", []), ("declined", ["old-contradictions-list"]),
                             ("similar", []), ("russian", []), ("reminder-rules", []),
                             ("settled-conflict", []), ("legal-hold", []),
+                            ("replaced-winner", []), ("both-regions", []), ("added-constraint", []),
+                            ("listed-parts", ["bad-contradiction-line"]), ("endless-list", []),
                             ("newer-dependents", ["old-contradictions-list"])):
             with self.subTest(name):
                 self.state(name)
@@ -182,7 +200,7 @@ class Memory(unittest.TestCase):
             ("moved", SPEC, PAIR, "- **FR-008** vs **FR-011** — "),
             ("moved", SPEC, PAIR, PARTLY + PAIR),
             # Two scenarios of one story, twice: one line for each pair of scenarios.
-            ("moved", SPEC, PAIR, "".join(f'- User Story 1 ("{one}") vs User Story 1 ("{two}") — x. Raised by specs/a.\n'
+            ("moved", SPEC, PAIR, "".join(f'- User Story 1 ("{one}") vs User Story 1 ("{two}") — x. Raised by specs/a; part of the entry, edit by hand.\n'
                                           for one, two in (("within 2 seconds", "a validation error"),
                                                            ("a title and a deadline", "no task is created"))) + PAIR),
             ("moved", SPEC, PAIR, "- User Story 5 vs User Story 4 — x. Raised by specs/003-reporting.\n" + PAIR),

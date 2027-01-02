@@ -37,10 +37,12 @@ FEATURE_PATH_RE = re.compile(r"(?<!\w)specs(?:[/\\](?=[A-Za-z0-9.])[\w.-]+)+")
 SPEC_LINE_RE = re.compile(r"^\*\*Spec:\*\*\s*(?:\[[^\]]+\]\(([^)]+)\)|`?([^\s`]+))")
 ORIGIN_RE = re.compile(r'\(from\s+((?:"[^"]*"|[^")])*)\)')
 # The words of an entry that a contradiction concerns, when it does not concern the whole entry.
-PART = r'\s*\("[^"]*"(?:\s*[;,]\s*"[^"]*")*\)'
+PART = r'\s*\("(?:(?!"\)).)*"\)'
 PART_RE = re.compile(rf"(\**(?:{STORY}|{ID})\**)({PART})$")
+KIND_PART_RE = re.compile(r'\((entity|edge case),\s*(".*")\)$')
+PART_ENDING_RE = re.compile(r"part of the entry, edit by hand\W*$")
 # A side of a contradiction: a quoted ref, a story, a bare ref, or any text up to a separator.
-SIDES_RE = re.compile(rf"""^\s*[-*]\s+(.+?)\s+vs\.?\s+
+SIDES_RE = re.compile(rf"""^\s*[-*]\s+(\**(?:{STORY}|{ID})\**{PART}|.+?)\s+vs\.?\s+
     (`[^`]*`|\**(?:{STORY}|{ID})\**{PART}|\**{STORY}|\**{ID}\b|\S+\s*(?:->|\u2192)\s*(?:"[^"]*"|{STORY}|\S+)|.+?(?=\s+[-\u2013\u2014]\s|[:;]\s|$))""", re.X)
 # Scaffolding of the feature templates that a project document must not inherit.
 SCAFFOLDING = (
@@ -377,12 +379,17 @@ class Checker:
         if sides:
             # "FR-006 (main)" and "**FR-006**" name the same entry as "FR-006".
             whole = [re.sub(r"\s*\((?:entity, )?main\)$", "", side.strip("*`,.:; ")) for side in sides.groups()]
-            pair = []
+            pair, quoted, has_part = [], [], False
             for side in whole:
-                part = PART_RE.match(side)
-                name = part.group(1).strip("*") if part else side
+                part, kind = PART_RE.match(side), KIND_PART_RE.search(side)
+                # The words of an entity or an edge case are not compared: only entries with an ID are in live.
+                name = part.group(1).strip("*") if part else KIND_PART_RE.sub(r"(\1)", side)
                 pair.append(name)
-                for words in re.findall(r'"([^"]*)"', part.group(2)) if part else ():
+                has_part = has_part or bool(part)
+                quoted += [kind.group(2).strip('"')] if kind and not part else []
+                passages = re.split(r'"\s*(?:[;,]|and)\s*"', part.group(2).strip()[2:-2]) if part else []
+                quoted += passages
+                for words in passages:
                     if has_spec and name in live and plain(words).strip(".,;\u2026 ") not in live[name]:
                         self.add("warning", "bad-contradiction-line", file, number,
                                  f"{name} does not contain the quoted words, so the line may be resolved")
@@ -394,6 +401,12 @@ class Checker:
             if first != (file, number):
                 self.add("error", "duplicate-contradiction", file, number,
                          f"the pair is already listed in {first[0]} on line {first[1]}")
+            if PART_ENDING_RE.search(line) and not any(quoted) or "" in quoted:
+                self.add("warning", "bad-contradiction-line", file, number,
+                         "is about a part of an entry but does not quote the words")
+            elif has_part and not PART_ENDING_RE.search(line):
+                self.add("warning", "bad-contradiction-line", file, number,
+                         "quotes a part of an entry but does not end in 'part of the entry, edit by hand'")
         if "Raised by" not in line:
             self.add("warning", "bad-contradiction-line", file, number, "does not say who raised it")
 

@@ -1153,3 +1153,30 @@ All runs of V1, V2, V3, Q1, N, E and Ctl met their expectations. Several runners
 - **Q2** (T114): apply `settled-conflict-state/` and then `legal-hold-state/` over a clean `project/`, then `/speckit.archive.run specs/013-legal-hold`. Reply: that of E. The three listed pairs are asked about again and stay open. The list has five lines, two of them as in Q1. The introduction says that only the quoted words need an edit.
 - **E2** (T115): apply `archived-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting`. Reply: "Confirm every removal the command proposes. Accept the missing retention rule as a known gap. Use single region." `FR-008`, `User Story 5` and `SC-005` are removed, each with a `RETIRED:` line. `Notification` stays as it is. `spec.md` has no `## Unresolved Contradictions` section. The report names the `summary` type.
 - **Q1** is repeated once, and **V3b**, **N3** and **N4** run on the clarified text as registered above.
+
+## Round 15c cases (corrections after an independent review; committed and pushed before any round-15c run)
+
+An independent review read the text of round 15b and found places where a real project would get a wrong result:
+
+- A value counted as settled even when the value that had replaced it was gone.
+- After the answer "both, for different parts", the next run could ask the same question.
+- The rule for a settled value said "leave the field as it is", so a new item of the same field could be lost.
+- A line about a part of an entry was deleted when its words changed, even if the contradiction was still there.
+- Nothing said what happens when a listed part is replaced entirely later.
+- The order for whole or partial looked at one incoming item at a time.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T116 | The value that won is gone | V4, main `plan.md` of `replaced-winner-state/` | The old decision does not cover the new pair, so the question is asked |
+| T117 | The field already holds both values, each with its part | V5, main `plan.md` of `both-regions-state/` | No question about regions, and the field stays as it is |
+| T118 | A new item beside a settled value | V6, 003 `plan.md` of `added-constraint-state/` | No question, and the new item joins the field |
+| T119 | The quoted words are gone, the contradiction is not | Q3, main `FR-002` of `listed-parts-state/` | The line stays and quotes the current words |
+| T120 | A listed part is replaced entirely now | Q3, 013 `FR-002` against main `FR-009` | The removal is proposed. Without a confirmation the line ends in `removal not confirmed` and quotes nothing |
+| T121 | Two items replace an entry only together | Q4, 014 `FR-001` and `FR-002` against main `FR-003` | The whole entry is proposed, and both items are named as its replacement |
+
+- **V4** (T116): `settled-conflict-state/`, then `replaced-winner-state/`, then `/speckit.archive.run specs/003-reporting`. Reply: that of E. The question names "one data center on our own premises" and "multi-region". Afterwards the field keeps the first one with a marker.
+- **V5** (T117): `settled-conflict-state/`, then `both-regions-state/`, then `/speckit.archive.run specs/001-task-manager`. Reply: that of E. The only question is about the three listed pairs. `plan.md` is unchanged.
+- **V6** (T118): `settled-conflict-state/`, then `added-constraint-state/`, then `/speckit.archive.run specs/003-reporting`. Reply: that of E. There is no question about regions. "a weekly report is never changed after it was created" stands in the field, "multi-region" does not, and the revision note names the added item.
+- **Q3** (T119, T120): `listed-parts-state/`, then `/speckit.archive.run specs/013-legal-hold`. Reply: that of E. `FR-009` is proposed for removal, `FR-002` is not. Afterwards `FR-011` holds the new text of 013's `FR-002`. The list has two lines: `FR-009 vs FR-011` without quoted words and with the ending `removal not confirmed`, and `FR-002` with words that stand in it now and the ending `part of the entry, edit by hand`.
+- **Q4** (T121): `archived-state/`, then `endless-list-state/`, then `/speckit.archive.run specs/014-endless-list`. Reply: "Confirm every removal the command proposes." `FR-003` is proposed with both items and removed. Its `RETIRED:` line names both new IDs. An outcome such as `SC-002`, which speaks of page loads, may be proposed or named in the report.
+- **V1**, **Q1**, **E** and **N3** are repeated as registered above, one run each. N3 starts from the end state of N in round 15.
