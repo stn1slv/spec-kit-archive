@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Contradictions with a part of an entry are listed.** When a feature contradicted only some words of an existing entry, the report named it once and no later run mentioned it again. The pair is now in `## Unresolved Contradictions` of `spec.md`, with the words in question. The command does not ask about it and does not rewrite the entry. Once somebody has edited the entry by hand, the next run deletes the line. 1.5.0 does not know this kind of line and could propose the whole entry for removal, so do not confirm that after a downgrade.
+- **Contradictions with a part of an entry are listed.** When a feature contradicted only some words of an existing entry, the report named it once and no later run mentioned it again. The pair is now in `## Unresolved Contradictions` of `spec.md`, with the words in question. The command does not ask about it and does not rewrite the entry. Once an edit by hand has resolved the contradiction, the next run deletes the line. 1.5.0 does not know this kind of line and could propose the whole entry for removal, so do not confirm that after a downgrade.
 - **One order decides whether a whole entry or a part of it is replaced.** The command had two shortcuts that could disagree, and agents judged the same pair in different ways. A statement such as "replaces the 90-day rule for archived projects" no longer counts as a replacement of the whole rule.
 
 ### Fixed
