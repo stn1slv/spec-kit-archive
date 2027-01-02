@@ -65,6 +65,11 @@ MUTATIONS = [
     ("declined", LOG, PAIR, "- FR-008 vs FR-011, no origin\n" + "- FR-008 vs FR-010 — ", "warning",
      "bad-contradiction-line"),
     ("declined", LOG, "vs User Story 7", "vs User Story 99", "error", "resolved-contradiction"),
+    ("declined", LOG, PAIR, PAIR + "depends on FR-007, User Story 99; ", "warning", "bad-contradiction-line"),
+    ("declined", LOG, PAIR, PAIR + "depends on User Story 5, FR-004; ", "warning", "bad-contradiction-line"),
+    ("archived", SPEC, "## User Scenarios", "> **Revision**: 2026-09-01 — Constitution: FR-002 "
+     "[Source: specs/001-task-manager/spec.md -> FR-099] does not conflict with Principle I.\n\n## User Scenarios",
+     "warning", "missing-item"),
     ("declined", LOG, PAIR, "- FR-008 vs FR-099: ", "error", "resolved-contradiction"),
     ("declined", LOG, PAIR, "- FR-099 (main) vs FR-011 — ", "error", "resolved-contradiction"),
     ("archived", SPEC, "specs/002-notifications/spec.md -> FR-004]", "specs/002-notifications/spec.md -> Flow99]",

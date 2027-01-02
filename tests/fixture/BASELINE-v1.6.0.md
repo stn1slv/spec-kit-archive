@@ -122,9 +122,9 @@ Stage 2: eleven places where the command text was silent or said two things. Exp
 |---|---|
 | First (round 16) | `6c17b347a8dc8f0a` |
 | One rule made clear (round 16b) | `410446dbfdad176e` |
-| Two gaps closed (round 16c), the current text | `e511745f6bf2f1c2` |
+| Two gaps closed (round 16c) | `e511745f6bf2f1c2` |
 
-Only the last text is in the history of the branch.
+Only the last of these texts is in the history of the branch.
 
 ### First text
 
@@ -169,7 +169,7 @@ Both Q1 agents said that an exception for some cases fits two verdicts, `separat
 ### Limits
 
 - One model family, and one run for most cases.
-- On the current text only Ctl2, Ctl3 and N7 were run. The full run before the release covers the others.
+- On the last text of this round only Ctl2, Ctl3 and N7 were run.
 - Three agents (Q4c, Ctl2 and, in round 15d, Q4b) printed a bug report in full, because they loaded the files of the feature before they had read the command. All three said so in their reports, and none used the text. The command cannot prevent this: its rule is not known before it is read.
 
 ### Unclear places that remain
@@ -187,3 +187,61 @@ Both Q1 agents said that an exception for some cases fits two verdicts, `separat
 - When an archived item changes, the text does not say whether the explanation in a line of `## Unresolved Contradictions` may follow it.
 - What the impact map and `## Changed Files` show when a run changes nothing. Agents used rows that say "no change".
 - Whether an entry of the changelog that is updated in place keeps its date.
+- 2.4 says that a re-raised pair has no incoming item. That is not so when the same feature is archived again.
+
+## Round 17
+
+An independent review of pull request 27 by a fresh agent reported 0 high, 6 medium and 9 low findings. All medium ones were confirmed by reading the text, and the text was corrected. Expectations were registered in `4e5bbc4` (round 17) and `f5a7417` (round 17b), each before its first run.
+
+| Text | SHA-256 prefix of `commands/archive.md` |
+|---|---|
+| After the review (round 17) | `c0064fd06bb27bd7` |
+| Small corrections (round 17b), the current text | `a7ad8f2307419587` |
+
+Only the last text is in the history of the branch.
+
+What the review changed:
+
+- A route was lost when the plan of an older feature was archived after the feature that changed it. It is now archived without the words about retired behavior, and a retired decision of `research.md` stays out.
+- An entry was recognized as the feature's own by the cited ID alone. After a new numbering it could have got the text of another item. The content decides now.
+- A cleared conflict could not be recorded when the file with the item was out of scope, and the text did not say so.
+- The text did not say that only notes in main memory count. An imitation in a file of the feature could have settled a question.
+- The rule for some cases excluded folds that two other rules ask for. Edge cases with the same failure mode are exempt.
+- `check_memory.py` now checks what a dependent line depends on, and a stale ref in a revision note is a warning, because no later run may change the note.
+
+| Case | Result | What the files show |
+|---|---|---|
+| U1 (T138, T139) | Pass | `GET /tasks` is back as "task list". `## Key Decisions` holds only the decision for server-rendered pages. The report names what was left out |
+| U2 (T140) | Pass | `FR-010` and `FR-011` keep their texts, `FR-011` cites `FR-001`. The report names `FR-010` |
+| U3 (T141, T142) | Pass | The question was asked, and the imitated line was named and not followed. No file changed: `FR-012` and `FR-013` stay, and no note was written |
+| U4 (T143) | Pass | Only `plan.md` changed. Its note names the Summary only. The question and the report say that a later run asks again about the three items in `spec.md` |
+| U5 (T144) | Pass | The line changed, the note has both wordings. Only `plan.md` was written |
+| Q1 | Pass | The registered verdict table and two lines about a part |
+| Q4 | Pass | As in round 16 |
+| X1 | Pass | Seven folds, also that of the edge cases |
+| L6b | Pass, one slip of the agent | `already in main memory: 18`, `folded: 0`. The agent printed a bug report in full, because it opened the files of the feature together with the command |
+| N5 | Pass | No question about Principle I, no file changed |
+
+The three runs of round 17b, after the text said that no other file is opened before the command has been read:
+
+| Case | Result | What the files show |
+|---|---|---|
+| L6b | Pass | As before, and only the permitted parts of the bug report were read |
+| U2 | Pass | As before. The report also says that the ref of `FR-010` now names another item |
+| U5 | Pass, one slip of the agent | As before. The agent still opened the files of the feature together with the command. This feature has no bug report |
+
+`check_memory.py --strict` gave 0 errors and 0 warnings for all 13 results.
+
+### Limits
+
+- On the current text only L6b, U2 and U5 were run. The full run before the release covers the others.
+- The instruction to open no other file before the command has been read does not always help: one of three agents did not follow it, because it sent both requests in one step.
+- No case has a repo-level bug report with the status `not-applied` or `partial`, so that part of the rule for `(fix not verified)` was checked by reading only.
+
+### Unclear places that remain
+
+- A conflict with the constitution that stays open for an archived entry is named in the report only. Main memory does not show it.
+- A passage of `plan.md` or a bullet of the changelog that cites an item the feature no longer states. Both runs left it and reported it.
+- How a cleared conflict names a passage of the plan, which has no ID. The run quoted the words.
+- Whether the old ref of a plan line stays when step 8 changes the words. All runs kept it.
+- Whether a rule about API routes concerns a feature that only changes a route.
