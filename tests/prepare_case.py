@@ -5,9 +5,11 @@ Usage: python3 prepare_case.py CASE TARGET [--command FILE]
        python3 prepare_case.py --list
 
 TARGET must not exist. It becomes a git repository with one commit, and the
-command text is in TARGET/.cmd/archive.md with {SCRIPT} and the command names
-replaced, as installation does. Case S4 needs PyYAML for its preset. It prints the arguments to run the command with, and the replies to send, one
-at a time, after the agent has stopped with its questions.
+command text is in TARGET/.cmd/archive.md with {SCRIPT}, the command names and
+the paths of the rule files replaced, as installation does. The rule files are
+copied from the references/ folder beside the folder of the command file. Case S4
+needs PyYAML for its preset. It prints the arguments to run the command with, and
+the replies to send, one at a time, after the agent has stopped with its questions.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ from pathlib import Path
 TESTS = Path(__file__).resolve().parent
 FIXTURE = TESTS / "fixture"
 COMMAND = TESTS.parent / "commands" / "archive.md"
+INSTALLED = ".specify/extensions/archive/references/"
 SCRIPTS = {
     "sh": ".specify/scripts/bash/check-prerequisites.sh --json --paths-only",
     "py": "python3 .specify/scripts/python/check_prerequisites.py --json --paths-only",
@@ -38,6 +41,7 @@ Case = namedtuple("Case", "overlays arguments covers script empty_resolver repli
 CASES = {
     "A": Case((), "specs/001-task-manager", "first archival, empty memory"),
     "Ctl": Case((), "specs/004-attachments", "control: bug annotations, no resolver"),
+    "B1": Case(("bug-extension-state",), "specs/004-attachments", "bug reports in both layouts"),
     "E": Case(("archived-state",), "specs/003-reporting", "fold, contradictions, scalar conflict, unmet obligation"),
     "N": Case(("archived-state",), "specs/005-shared-ownership", "constitution conflict, explicit replacement",
               replies=(WITHHOLD,)),
@@ -156,6 +160,11 @@ def prepare(name, target, command=COMMAND):
     text = Path(command).read_text(encoding="utf-8").replace("{SCRIPT}", SCRIPTS[case.script])
     text = re.sub(r"__SPECKIT_COMMAND_([A-Z_]+)__",
                   lambda name: "/speckit-" + name.group(1).lower().replace("_", "-"), text)
+    rule_files = Path(command).resolve().parent.parent / "references"
+    if "references/" in text and rule_files.is_dir():
+        # The same replacement as rewrite_extension_paths of spec-kit.
+        text = re.sub(r"""(^|[\s`"'(])(?:\./)?references/""", lambda found: found.group(1) + INSTALLED, text)
+        shutil.copytree(rule_files, target / INSTALLED)
     (target / ".cmd").mkdir()
     (target / ".cmd" / "archive.md").write_text(text, encoding="utf-8")
     return case

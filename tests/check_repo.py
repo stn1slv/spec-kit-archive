@@ -2,7 +2,10 @@
 """Check that this repository is consistent with itself. Exit code 1 on errors.
 
 - the version is the same in extension.yml, CHANGELOG.md and the README install URLs;
-- every step named in commands/archive.md exists as a heading.
+- every step named in commands/archive.md and references/ exists as a heading;
+- commands/archive.md is not larger than the limit;
+- the command names every rule file in references/, each in a form that spec-kit
+  rewrites on installation, and every named file exists.
 
 A missing baseline is a warning: the behaviour check is needed before a release,
 not for every commit.
@@ -15,7 +18,24 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+MAX_COMMAND = 160_000  # characters; a larger file is often read only in part
+# Spec-kit replaces these in the command file only, so a rule file must not use them.
+INSTALL_TOKENS = ("{SCRIPT}", "$ARGUMENTS", "__SPECKIT_COMMAND_")
 VERSION_WORDS = {"version", "versions", "spec-kit", "before", "from", "until", "since"}
+
+
+def unknown_steps(text, steps):
+    """Yield (line number, step) for each step that is named but has no heading."""
+    for number, line in enumerate(text.splitlines(), 1):
+        prose = re.sub(r"`[^`]*`|https?://\S+", "", line)
+        # "step 9" in lower case is an item of a numbered list inside a step.
+        named = re.findall(r"\bSteps? (\d+(?:\.\d+)*)|\bsteps? (\d+(?:\.\d+)+)", prose)
+        # A bare "2.4" or "5.1.1" is a step unless the word before it marks a version.
+        bare = re.findall(r"(?:(\S+) )?(?<![\w.$-])(\d(?:\.\d){1,2})(?![\w-]|\.\d)", prose)
+        cited = {a or b for a, b in named}
+        cited |= {step for word, step in bare if word.strip("(*").lower() not in VERSION_WORDS}
+        for step in sorted(cited - steps):
+            yield number, step
 
 
 def check(root=ROOT):
@@ -39,19 +59,30 @@ def check(root=ROOT):
 
     command = read("commands/archive.md")
     steps = set(re.findall(r"^#{2,4} (?:Step )?(\d+(?:\.\d+)*)[ :]", command, re.M))
+    rule_files = {f"references/{path.name}": path.read_text(encoding="utf-8")
+                  for path in sorted((root / "references").glob("*.md"))}
+    for name, text in {"commands/archive.md": command, **rule_files}.items():
+        for number, step in unknown_steps(text, steps):
+            errors.append(f"{name}:{number}: step {step} does not exist")
+
+    if len(command) > MAX_COMMAND:
+        errors.append(f"commands/archive.md has {len(command)} characters, the limit is {MAX_COMMAND}")
+    named = set(re.findall(r"references/[\w.-]+\.md", command))
+    for name in sorted(named - set(rule_files)):
+        errors.append(f"commands/archive.md names {name}, which does not exist")
+    for name in sorted(set(rule_files) - named):
+        errors.append(f"{name} is not named in commands/archive.md, so no run reads it")
+    # Spec-kit rewrites "references/" only after a space, a quote, a backtick or "(".
     for number, line in enumerate(command.splitlines(), 1):
-        prose = re.sub(r"`[^`]*`|https?://\S+", "", line)
-        # "step 9" in lower case is an item of a numbered list inside a step.
-        named = re.findall(r"\bSteps? (\d+(?:\.\d+)*)|\bsteps? (\d+(?:\.\d+)+)", prose)
-        # A bare "2.4" or "5.1.1" is a step unless the word before it marks a version.
-        bare = re.findall(r"(?:(\S+) )?(?<![\w.$-])(\d(?:\.\d){1,2})(?![\w-]|\.\d)", prose)
-        cited = {a or b for a, b in named}
-        cited |= {step for word, step in bare if word.strip("(*").lower() not in VERSION_WORDS}
-        for step in sorted(cited - steps):
-            errors.append(f"commands/archive.md:{number}: step {step} does not exist")
+        if re.search(r"""[^\s`"'(]references/""", line):
+            errors.append(f"commands/archive.md:{number}: spec-kit does not rewrite this path to references/")
+    for name, text in rule_files.items():
+        for token in INSTALL_TOKENS:
+            if token in text:
+                errors.append(f"{name} uses {token}, which is replaced only in the command file")
 
     baseline = root / f"tests/fixture/BASELINE-v{version}.md"
-    digest = hashlib.sha256((root / "commands/archive.md").read_bytes()).hexdigest()[:16]
+    digest = hashlib.sha256((command + "".join(rule_files.values())).encode("utf-8")).hexdigest()[:16]
     if not baseline.is_file() or digest not in baseline.read_text(encoding="utf-8"):
         warnings.append(f"{baseline.name} does not record the command text {digest}: "
                         "run the behaviour check before the release (tests/README.md)")
