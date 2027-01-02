@@ -49,13 +49,13 @@ Every attributed repo-level report is therefore addressed. When its own `**Statu
 
 A bugfix extension's patch step amends the feature's own files, normally `spec.md`, `plan.md` and `tasks.md`, and leaves marks:
 
-- Text struck through with `~~...~~` counts as **superseded by a patch** only when a `**Bugfix**:` marker or a live replacement wording sits in or beside the same entry: then extract the replacement only, and never archive the struck text as current content. Struck text with neither marker nor replacement is carried as it stands and named under `## Outstanding Items`; do not drop it silently.
+- Text struck through with `~~...~~` counts as **superseded by a patch** only when a `**Bugfix**:` marker or a live replacement wording sits in or beside the same entry: then extract the replacement only, and never archive the struck text as current content. Struck text with neither marker nor replacement is carried as it stands, with its `~~`, and named under `## Outstanding Items`; do not drop it silently.
 - `**Bugfix**: [DATE] — [BUG-NNN] ...` lines are patch metadata, not requirements: do not archive them as content; collect the bug identifiers they name for the changelog entry (5.4). An annotation may name a repo-level report by its **slug**; collect it exactly as written.
 - A task annotated `(reopened — BUG-NNN)` is an incomplete task, even when its checkbox still shows `[x]`.
 
 ## Known Issues Entries (5.3)
 
-Turn each root-cause section of an attributed report into an entry under `## Known Issues & Gotchas`, in the format that 5.3 gives. The title is the bug's identifier, its `BUG-###` ID or its slug, and a short title.
+Turn each root-cause section of an attributed report into an entry under `## Known Issues & Gotchas`, in the format that 5.3 gives. Derive a missing Prevention Rule from the root cause, and from no other part of the report. The title is the bug's identifier, its `BUG-###` ID or its slug, and a short title.
 
 When the report is **unverified**, or its own status is `not-applied` or `partial`, or a task of the feature is still marked as reopened for this bug, end the title with `(fix not verified)`: `### ⚠️ BUG-002: Scan misses nested archives (fix not verified)`. Without it, a reader takes the rule for one that the code already follows. Take the words out when a later run finds that none of this holds any more, and add them to an older entry that lacks them. Ignore these words when you compare titles to find duplicates.
 

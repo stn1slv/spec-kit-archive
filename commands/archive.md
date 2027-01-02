@@ -213,7 +213,7 @@ Note which of these exist in `FEATURE_DIR` (for use in later steps):
 - `checklists/` — quality tracking
 - `quickstart.md` — integration scenarios
 
-Bug reports may also exist, in two layouts: **feature-scoped** files `FEATURE_DIR/bugs/BUG-###.md`, and **repo-level** directories `REPO_ROOT/.specify/bugs/<slug>/`. List both directories when they exist, and open nothing in them in this step. When one of them exists, `references/bug-reports.md` is needed for Step 1.
+Bug reports may also exist, in two layouts: **feature-scoped** files `FEATURE_DIR/bugs/BUG-###.md`, and **repo-level** directories `REPO_ROOT/.specify/bugs/<slug>/`. List both directories when they exist, and open nothing in them in this step. When one of them exists, `references/bug-reports.md` is needed for Step 1. Check now that both rule files of this command are there, without opening them, so that a run that must stop does so before any hook.
 
 ### 0.4 Check the Memory Directory and Plan Its Seeds
 
@@ -348,7 +348,7 @@ Earlier versions of this command wrote some things in other forms. Look for thes
 - a source ref that names a feature directory and no file (`[Source: specs/003-reporting]`)
 - a `RETIRED:` line with a ref to this feature that names no item (`from specs/001-task-manager/spec.md` or `from specs/001-task-manager`), also beside other refs, or any line that says `replacement withheld`
 - in `plan.md`, a heading for one feature (`## 003 Workstreams`, `### 001 Routing`) or a `## Constitution Check` section
-- revision notes in another place than directly under the title, such as a `## Revision History` section or comments at the end
+- in `spec.md` or `plan.md`, revision notes in another place than directly under the title, such as a `## Revision History` section or comments at the end
 - in `spec.md`, an assumption without an ID
 - in `changelog.md`, a `## Unresolved Contradictions` section, or an entry of this feature without the word `archived` in its heading or without a link in its `**Spec:**` line
 - in an agent context file, a Recent Changes bullet that names this feature without `specs/` (`- 001-task-manager: ...`)
@@ -967,7 +967,7 @@ Everything in the two values that does not conflict is composed as usual. In the
 
 Create or update `.specify/memory/changelog.md`. A newly created file opens with the title `# Changelog`, followed by the `## Merged Features Log` heading. **One entry per feature**: if this feature already has an entry in the Merged Features Log, update that entry in place rather than appending a second one.
 
-**Newest first.** The Merged Features Log is reverse-chronological: insert a new feature entry **directly under the `## Merged Features Log` heading**, above all earlier entries. Updating an existing entry keeps it where it is. **Write no `## Unresolved Contradictions` section here**: that list belongs to `spec.md` (5.1.2).
+**Newest first.** The Merged Features Log is reverse-chronological: insert a new feature entry **directly under the `## Merged Features Log` heading**, above all earlier entries. Updating an existing entry keeps its place and its date. **Write no `## Unresolved Contradictions` section here**: that list belongs to `spec.md` (5.1.2).
 
 The entry's date is the **archival date**, which is why the header says `archived`. The `**Spec:**` line is a relative Markdown link from `.specify/memory/` to the feature's spec file. Build it from `FEATURE_ID`: the link text is `<FEATURE_ID>/spec.md` and the target is `../../` + the same, which stays correct at any nesting depth (`../../specs/billing/006-invoice-settings/spec.md`).
 

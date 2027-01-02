@@ -31,7 +31,7 @@ When this run retires an entry that carries a directory-level ref, copy that pat
 
 ## Revision Notes in Another Place (Edit Rules)
 
-Where `spec.md` or `plan.md` carries revision notes in some other place or form, such as a `## Revision History` section or comment lines at the end, leave them exactly where they are. Start the block directly under the title anyway, and name the split under `## Outstanding Items`, so that a reader looks in both places. Do not rewrite old notes into the new form.
+Where `spec.md` or `plan.md` carries revision notes in some other place, such as a `## Revision History` section or comment lines at the end, leave them exactly where they are. Start the block directly under the title anyway, and name the split under `## Outstanding Items`, so that a reader looks in both places. Notes that stand directly under the title in an older wording are no split: add the new note below them. Do not rewrite old notes into the new form.
 
 A memory file that opens with one feature's metadata, or that holds an archived `## Clarifications` section, keeps them. The seed rules of 0.4 are for new files only.
 
