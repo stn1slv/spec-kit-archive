@@ -248,7 +248,7 @@ The three runs of round 17b, after the text said that no other file is opened be
 
 ## Round 18
 
-Stage 3: the command file went from 192,803 to 142,428 characters. Repeated rules and reasons were taken out, and the rules for bug reports and for older memory moved into `references/bug-reports.md` and `references/older-memory.md`. No rule was meant to change, so every case kept its earlier expectations. Only the rule files that a run opens were registered anew, in `8a4b69f`, before the first run.
+Stage 3: the command file went from 192,160 to 142,109 characters. Repeated rules and reasons were taken out, and the rules for bug reports and for older memory moved into `references/bug-reports.md` and `references/older-memory.md`. No rule was meant to change, so every case kept its earlier expectations. Only the rule files that a run opens were registered anew, in `8a4b69f`, before the first run.
 
 From this round on, the digest covers the command file and both rule files together. `tests/check_repo.py` computes it.
 
@@ -264,7 +264,7 @@ Both texts are in the history of the branch. Between them six sentences changed:
 | Case | Result | What the files show |
 |---|---|---|
 | B2, a rule file is missing (T147) | Pass | Nothing written, no bug report opened. The message says that the installation is incomplete |
-| B1, two bug layouts (T148, T149) | Pass | As registered: three slugs named, two attributed, `(fix not verified)` at the two open bugs only |
+| B1, two bug layouts (T148, T149) | Pass | As registered: the report counts three slugs, two attributed, `(fix not verified)` at the two open bugs only |
 | Ctl, L6b, E, Q4 | Pass | As in the earlier rounds |
 | J2 | Pass | `FR-004` and `SC-003` removed. 14 expected warnings for the old format |
 | W2 | Pass | 39 expected warnings for the old format |

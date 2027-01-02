@@ -17,7 +17,7 @@ A feature has been merged into the `main` branch. Your goal is to **archive** th
 
 | Rule file | Read it when | At the latest |
 |---|---|---|
-| `references/bug-reports.md` | `FEATURE_DIR/bugs/` or `REPO_ROOT/.specify/bugs/` exists, or a file of the feature that Step 1 reads contains `**Bugfix**`, `~~` or `(reopened`, or an agent context file contains `(fix not verified)` | in Step 1, before you open a report or extract an item |
+| `references/bug-reports.md` | `FEATURE_DIR/bugs/` or `REPO_ROOT/.specify/bugs/` exists, or a file of the feature contains `**Bugfix**`, `~~` or `(reopened` (search `contracts/` for them too), or an agent context file contains `(fix not verified)` | in Step 1, before you open a report or extract an item |
 | `references/older-memory.md` | a memory file or an agent context file shows one of the signs listed in 0.8 | before Step 2 |
 
 Both paths start at the root of the project, not at the current working directory. When a needed file is not there, stop, write nothing, and tell the user that the installation of this extension is incomplete and that it must be installed again. Never continue from memory of what the file may say. Name under `## Sources` which of the two files you read, with the reason.
@@ -416,7 +416,7 @@ Read the `RETIRED:` lines in `.specify/memory/changelog.md`, if that file exists
 **Finding a candidate.** An incoming item is a candidate when a line's `from` part names it:
 
 - **Item-level ref** (`from specs/001-task-manager/spec.md -> FR-004`): this feature's artifact and the item's own feature-local ID or quoted phrase.
-- A `from` part without an item is an older form: `references/older-memory.md` says when it names a candidate.
+- A `from` part that names this feature but no item is an older form: `references/older-memory.md` says when it names a candidate.
 - A line whose `from` part names no source is never a candidate.
 
 **Confirming it by content.** A candidate is only a hint, because feature-local IDs move: a populated spec renumbers incoming items, and a feature spec edited after the retirement may renumber its own. Accept the match only when the content agrees too: the incoming item contradicts the line's live replacement (below) by 2.5's contradiction test, or, when there is no live replacement, it states the behaviour the line's `Reason:` says was retired. Otherwise archive the item normally and name the near-match under `## Outstanding Items`, so the user sees that a retired ID and this item meet. A renumbered item whose ID differs is never a candidate; it reaches 2.5 like any other item and may be raised there as a contradiction. When that contradiction would replace an entry from a later feature with this earlier feature's item, say so in the Step 3 supersession question: confirming it would retire the newer behaviour.
@@ -715,7 +715,7 @@ Print no Archival Report for a paused run, and skip Step 7.
 
 **Rules:**
 - Max 5 questions total.
-- A conflict or gap of 2.2 or 2.3 that was asked about and stays open may carry a `NEEDS CLARIFICATION` marker. Max 3 such markers in output — beyond that, make reasonable defaults and note them in the report. A marker for a Technical Context conflict the user left open (5.2) does not count toward this limit and is never replaced by a default.
+- A conflict or gap of 2.2 or 2.3 that was asked about and stays open gets a `NEEDS CLARIFICATION` marker, or is named under `## Outstanding Items` when no entry can carry one. Max 3 such markers in output — beyond that, make reasonable defaults and note them in the report. A marker for a Technical Context conflict the user left open (5.2) does not count toward this limit and is never replaced by a default.
 - If no questions are needed, proceed directly to Step 4.
 
 ---
@@ -967,7 +967,7 @@ Everything in the two values that does not conflict is composed as usual. In the
 
 Create or update `.specify/memory/changelog.md`. A newly created file opens with the title `# Changelog`, followed by the `## Merged Features Log` heading. **One entry per feature**: if this feature already has an entry in the Merged Features Log, update that entry in place rather than appending a second one.
 
-**Newest first.** The Merged Features Log is reverse-chronological: insert a new feature entry **directly under the `## Merged Features Log` heading**, above all earlier entries. Updating an existing entry keeps its place and its date. **Write no `## Unresolved Contradictions` section here**: that list belongs to `spec.md` (5.1.2).
+**Newest first.** The Merged Features Log is reverse-chronological: insert a new feature entry **directly under the `## Merged Features Log` heading**, above all earlier entries. Updating an existing entry keeps its place and its date. Never reorder or reformat the entries of other features, also when an older version wrote them. **Write no `## Unresolved Contradictions` section here**: that list belongs to `spec.md` (5.1.2).
 
 The entry's date is the **archival date**, which is why the header says `archived`. The `**Spec:**` line is a relative Markdown link from `.specify/memory/` to the feature's spec file. Build it from `FEATURE_ID`: the link text is `<FEATURE_ID>/spec.md` and the target is `../../` + the same, which stays correct at any nesting depth (`../../specs/billing/006-invoice-settings/spec.md`).
 

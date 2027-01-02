@@ -1,6 +1,6 @@
 # Files excluded from the installed copy of this extension.
-# Only what a user needs at runtime should survive: the command file, the
-# manifest, and the docs that explain them. Everything below is development
+# Only what a user needs at runtime should survive: the command file, its rule
+# files in references/, the manifest, and the docs that explain them. Everything below is development
 # material that would otherwise be copied into every project's
 # .specify/extensions/archive/ directory.
 

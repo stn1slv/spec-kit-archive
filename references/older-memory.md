@@ -2,7 +2,7 @@
 
 These are rules of the archive command, and they bind like the rules in its main file. Step numbers (2.0, 5.2) mean the steps of the main file. **Read this file to its end before Step 2.** Then use the sections whose old form this project has.
 
-**Refs, paths, Recent Changes bullets and changelog headings are upgraded only when this run touches their entry for another reason.** An entry that this run does not touch keeps them as they are. Assumptions without an ID and the old contradictions list are different: they are brought up to date on every run that may write the files.
+**Refs, paths, Recent Changes bullets and changelog headings are upgraded only when this run touches their entry for another reason.** An entry that this run does not touch keeps them as they are. Assumptions without an ID and the old contradictions list are different: they are brought up to date on every run that has the files in scope, also when nothing else in them changes.
 
 ## Paths With `\` (all steps)
 
@@ -37,7 +37,7 @@ A memory file that opens with one feature's metadata, or that holds an archived 
 
 ## Assumptions Without an ID (5.1 step 8)
 
-On every run that writes `spec.md`, also when it adds no assumption, first number those that have **no ID at all**, in their current order, above the highest `AS` ID found in **either** the section or the changelog's retired list. Never renumber an assumption that already carries an ID. New assumptions continue above the highest `AS` ID after this. Numbering adds a label and changes nothing else. It is **not** "touching" the entry, so it never by itself triggers an upgrade of its ref.
+On every run with `spec.md` in scope, also when it adds no assumption, first number those that have **no ID at all**, in their current order, above the highest `AS` ID found in **either** the section or the changelog's retired list. Never renumber an assumption that already carries an ID. New assumptions continue above the highest `AS` ID after this. Numbering adds a label and changes nothing else. It is **not** "touching" the entry, so it never by itself triggers an upgrade of its ref.
 
 ## The Contradictions List in `changelog.md` (2.4, Step 3, 5.1.2, 5.4)
 

@@ -317,7 +317,16 @@ class Cases(unittest.TestCase):
                     paths = set(re.findall(r"[\w./-]*references/[\w.-]+\.md", command))
                     self.assertEqual(len(paths), len(list((TESTS.parent / "references").glob("*.md"))))
                     for path in paths:
-                        self.assertTrue((target / path).is_file(), path)
+                        self.assertEqual((target / path).is_file(), Path(path).name != case.without, path)
+
+    def test_command_text_without_its_rule_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            copy = Path(folder) / "commands" / "archive.md"
+            copy.parent.mkdir()
+            shutil.copyfile(prepare_case.COMMAND, copy)
+            with self.assertRaises(FileNotFoundError):
+                prepare_case.prepare("E", Path(folder) / "E", copy)
+            self.assertFalse((Path(folder) / "E").exists())
 
 
 class Repository(unittest.TestCase):
@@ -325,7 +334,7 @@ class Repository(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        for name in ("extension.yml", "CHANGELOG.md", "README.md", "commands/archive.md"):
+        for name in ("extension.yml", "CHANGELOG.md", "README.md", ".extensionignore", "commands/archive.md"):
             (self.root / name).parent.mkdir(exist_ok=True)
             shutil.copyfile(TESTS.parent / name, self.root / name)
         shutil.copytree(TESTS.parent / "references", self.root / "references")
@@ -373,6 +382,16 @@ class Repository(unittest.TestCase):
     def test_path_that_installation_does_not_rewrite(self):
         errors = self.damage("commands/archive.md", "`references/older-memory.md`", "[references/older-memory.md]")
         self.assertIn("does not rewrite", errors[0])
+
+    def test_extensionignore_keeps_the_needed_files(self):
+        path = self.root / ".extensionignore"
+        text = path.read_text(encoding="utf-8")
+        for line in ("references/", "/references", "*.md", "references/*.md", "**/older-memory.md", "commands"):
+            with self.subTest(line):
+                path.write_text(f"{text}{line}\n", encoding="utf-8")
+                self.assertIn("out of an installation", check_repo.check(self.root)[0][0])
+        path.write_text(text + "# references/\nolder-memory.md/\n", encoding="utf-8")
+        self.assertEqual(check_repo.check(self.root)[0], [])
 
     def test_token_in_a_rule_file(self):
         self.assertIn("replaced only", self.damage("references/bug-reports.md", "no file", "no {SCRIPT}")[0])

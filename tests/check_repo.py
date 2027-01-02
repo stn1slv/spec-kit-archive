@@ -5,7 +5,8 @@
 - every step named in commands/archive.md and references/ exists as a heading;
 - commands/archive.md is not larger than the limit;
 - the command names every rule file in references/, each in a form that spec-kit
-  rewrites on installation, and every named file exists.
+  rewrites on installation, and every named file exists;
+- .extensionignore keeps none of the files out of an installation that a run needs.
 
 A missing baseline is a warning: the behaviour check is needed before a release,
 not for every commit.
@@ -15,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import re
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +38,20 @@ def unknown_steps(text, steps):
         cited |= {step for word, step in bare if word.strip("(*").lower() not in VERSION_WORDS}
         for step in sorted(cited - steps):
             yield number, step
+
+
+def ignores(pattern, name):
+    """Say whether one line of .extensionignore matches a file or a folder above it."""
+    if not pattern or pattern[0] in "#!":
+        return False
+    parts = name.split("/")
+    paths = ["/".join(parts[:end]) for end in range(1, len(parts) + 1)]
+    folder_only, pattern = pattern.endswith("/"), pattern.rstrip("/")
+    if folder_only:
+        paths.pop()
+    if "/" not in pattern:  # matches at every level
+        paths = [path.rsplit("/", 1)[-1] for path in paths]
+    return any(fnmatch(path, pattern.lstrip("/").replace("**/", "*")) for path in paths)
 
 
 def check(root=ROOT):
@@ -80,6 +96,11 @@ def check(root=ROOT):
         for token in INSTALL_TOKENS:
             if token in text:
                 errors.append(f"{name} uses {token}, which is replaced only in the command file")
+
+    for pattern in read(".extensionignore").splitlines():
+        for name in ("extension.yml", "commands/archive.md", *rule_files):
+            if ignores(pattern.strip(), name):
+                errors.append(f".extensionignore: {pattern.strip()} keeps {name} out of an installation")
 
     baseline = root / f"tests/fixture/BASELINE-v{version}.md"
     digest = hashlib.sha256((command + "".join(rule_files.values())).encode("utf-8")).hexdigest()[:16]

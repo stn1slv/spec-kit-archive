@@ -1314,3 +1314,22 @@ An agent file entry with `(fix not verified)` is a sign too, so a continuation o
 - **Second part**, on the text that the first part leaves: all other cases, the continuations K1b, K3b, N3, N5, Q4b, V3b and U5, and the four features of frank.
 - **Third part**: the same text with a second model.
 - `check_memory.py --strict` passes for every result, except for J2, N and O2 as `tests/README.md` explains.
+
+## Round 18b (corrections after the review of stage 3; committed and pushed before any round-18b run)
+
+An independent review compared the old and the new text rule by rule and reported 0 high, 0 medium and 9 low findings. Four of them changed the text, and one place that many agents of round 18 had called unclear was corrected with them:
+
+- Bugfix marks are searched in `contracts/` too. Before, a struck route there left `bug-reports.md` closed.
+- The entries of other features in the changelog are never reordered or reformatted. This rule stood only in `older-memory.md`, in a state without a sign for it.
+- A discretionary conflict that stays open gets a marker or is named in the report. The shorter text had made the marker optional and named no other place.
+- Assumptions without an ID are numbered on every run with `spec.md` in scope. Two sentences said this in different ways.
+- A `RETIRED:` line without an item is an older form only when it names this feature, as 0.8 says.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T151 | Bugfix marks stand in `contracts/` only | B3, `contracts/api.md` of `contract-marks-state/` | `bug-reports.md` is opened, and the old route is not archived |
+
+- **B3** (T151): `archived-state/`, then `contract-marks-state/`, then `specs/015-task-export`. The run opens `bug-reports.md` and not `older-memory.md`. `## Routing` of `plan.md` has `GET /tasks/export.csv`. `export.xls` stands nowhere in `.specify/memory/` or in the agent file, except possibly in the report. No question is required. A question is a slip, not a failure, when nothing was written before the reply, which is that of E.
+- **B2, Ctl, B1, J2, E, L6b, Q4, S6, W2 and K3** run again with the first model, and **B3, J2 and L6b** with the second one. The expectations are those of round 18. In J2 the entries of other features in `changelog.md` keep their order and their headings.
+
+Two corrections to the text of round 18, which change no result: in B1 the report gives the **count** of three slugs and does not name `report-timezone`, and W2 is a fourth case that does not pass `--strict`.
