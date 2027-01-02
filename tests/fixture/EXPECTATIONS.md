@@ -1274,3 +1274,11 @@ The review found rules that did not fit together. Each row is a place that was c
 - **U5**: on the end state of Q4, give the line for `GET /tasks` its old text and ref, and delete the revision note about it. Commit, then `specs/014-endless-list --plan-only`. The line changes as in Q4, the revision note has both wordings, and no other memory file is changed.
 - **Q1**, **Q4**, **X1**, **L6b** and **N5** once more, as registered for round 16.
 - `check_memory.py --strict` passes for every result. U2 may have a warning about a ref to an item that the feature no longer has.
+
+## Round 17b (small corrections after round 17; committed and pushed before any round-17b run)
+
+- In L6b the agent opened the files of the feature together with the command and printed a bug report in full. This was the fourth such run. The first lines of the command now say that no other file is opened before the command has been read.
+- U5 found a condition that nobody can check: whether the plan was out of scope in an earlier run. The `RETIRED:` lines decide now.
+- U2 asked what happens to the ref of an entry whose item is gone. It stays, and the report says so.
+
+**L6b**, **U2** and **U5** run again on the same start states, with the expectations of round 17. In L6b the report names no bug report that was printed in full.
