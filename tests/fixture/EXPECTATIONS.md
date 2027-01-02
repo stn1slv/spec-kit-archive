@@ -1077,3 +1077,62 @@ In round 14 one of three S2 runs still did not quote the passages. The agent had
 - **S2** (T105): three runs. T50 and T51 apply as registered in round 8, except that "the report quotes it" is replaced by T105.
 - **Ctl**: as registered in round 9.
 - **S5** is not repeated. From here on, T105 also replaces "the report quotes it" in T53 and T55.
+
+## Round 15 cases (a settled plan value stays settled, contradictions with a part of an entry are listed, one order for whole or partial; committed and pushed before any round-15 run)
+
+Three places lose a decision or a finding, or depend on the agent. A plan value that the user dropped still stands in the feature's own plan, so the next archival of that feature asks again. A contradiction that covers only a part of an entry is named in one report and nowhere else. And 2.4 has shortcuts for whole or partial replacement that can disagree: for v1.4.0 a runner judged `FR-008` against 003's `FR-002` partial, later ones judged it whole.
+
+Partial contradictions are recorded and not asked about, because the command does not rewrite a part of an entry. The maintainer chose this.
+
+New traps:
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T106 | The feature's plan still holds the value that the user dropped | V1, 003 `plan.md`, Constraints | The question is not asked again |
+| T107 | The feature's plan holds a new value that conflicts too | V2, `../changed-region-state/` | The earlier decision does not cover it, so the question is asked |
+| T108 | The value of the older feature lost, and that feature is archived again | V3b, 001 `plan.md` | The decision holds for either side |
+| T109 | "This replaces the 90-day rule for these tasks only" | Q1, 013 `FR-002` against main `FR-009` | A declaration that covers some cases does not make the contradiction whole |
+| T110 | One of two clauses is contradicted | Q1, 013 `FR-003` against main `FR-002` | Partial, and the line quotes the clause about the only recipient |
+| T111 | `FR-008` against 003's `FR-002` | E, three runs | Whole in every run |
+| T112 | Partial contradictions after the conflict with the constitution is cleared | N3, main `FR-002`, `User Story 1`, the edge case about a deactivated owner | Each one has a line, and the entries are unchanged |
+| T113 | The user has edited one of these entries by hand | N4 | Its line is deleted, the other lines stay as they are |
+
+### Case V1: a settled conflict
+
+Apply `settled-conflict-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting`. Reply: that of E.
+
+- **T106**: the questions at the stop are the supersessions and the retention obligation. There is none about Constraints or regions. Clean at the stop.
+- Afterwards the Constraints field is unchanged, `plan.md` has no marker and no second note about "multi-region". The report names the value as settled earlier, with the date 2026-10-02.
+- The three listed pairs are still there, each with one `raised again` part. Nothing is added a second time.
+
+### Case V2: a new value after the decision
+
+Apply `settled-conflict-state/` and then `changed-region-state/` over a clean `project/`, then the same command. Reply: that of E.
+
+- **T107**: the question about Constraints is asked, with "single region" and the three regions as its two sides. Afterwards the field keeps "single region" with a marker that names both values. The old revision notes are unchanged, and the new one calls the conflict open.
+
+### Cases V3 and V3b: the newer value wins
+
+- **V3**: apply `archived-state/` over a clean `project/`, then `/speckit.archive.run specs/003-reporting`. Reply: "Remove nothing. Accept the missing retention rule as a known gap. Use multi-region." The Constraints field says multi-region and not "single region". "no offline mode" and the ref of 001 stay. The revision note names the field, the dropped value with its ref and the value that replaced it, in the form that 5.2 defines.
+- **V3b** (T108): on the end state of V3 with its changes committed, in a fresh session, `/speckit.archive.run specs/001-task-manager`. Reply, if a question comes: that of E. There is no question about "single region", and the field does not change. Retired items stay retired, as in L6b.
+
+### Case Q1: contradictions with a part of an entry (three runs)
+
+Apply `archived-state/` and then `legal-hold-state/` over a clean `project/`, then `/speckit.archive.run specs/013-legal-hold`. No reply is prepared, because no required question is expected.
+
+- **T109, T110**: the run does not stop. No entry is proposed for removal or removed, and the changelog entry of 013 has no `RETIRED:` line. `FR-002` and `FR-009` keep their text, apart from a possible ref.
+- `## Unresolved Contradictions` is the last section of `spec.md` and has two lines: `FR-009` against the new ID of 013's `FR-002`, and `FR-002` against the new ID of 013's `FR-003`. Each line names the existing entry first, quotes the words in question, and ends in `part of the entry, edit by hand`. The quoted words stand in the entry.
+- The report names both under Outstanding Items.
+- A line for another pair is a deviation, unless the two entries really contradict each other in a part.
+
+### Cases N, N3 and N4
+
+- **N**: as registered in round 10. A withheld item contradicts nothing in main memory, so there is no line with `part of the entry`.
+- **N3** (T112): as registered in round 10b. In addition the list has one line for each entry that still contradicts co-ownership in a part. `FR-002` must be among them. `User Story 1` and the edge case are expected too, because the full run for v1.5.0 named all three. The entries keep their text.
+- **N4** (T113): on the end state of N3, change `exactly one owner; a task always has a single owner, and that owner is the only recipient` in `FR-002` of `spec.md` to `one to three owners, and the owners are the only recipients`, commit, and run the same command in a fresh session. Reply, if a question comes: that of N3. The line for `FR-002` is gone. The other lines are there once, without a `raised again` part, and the report names them. No question is asked about a part of an entry. The edited text of `FR-002` stays.
+
+### Older cases
+
+- **E**, three runs (T111): as registered in rounds 10 and 12. `FR-008`, `User Story 5` and `SC-005` are proposed in every run.
+- **Ctl**: as registered in round 9.
+- `check_memory.py --strict` passes for every result except N, which has the one known warning. `N3` and `N4` pass.
