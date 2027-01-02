@@ -11,10 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Contradictions with a part of an entry are listed.** When a feature contradicted only some words of an existing entry, the report named it once and no later run mentioned it again. The pair is now in `## Unresolved Contradictions` of `spec.md`, with the words in question. The command does not ask about it and does not rewrite the entry. Once an edit by hand has resolved the contradiction, the next run deletes the line. 1.5.0 does not know this kind of line and could propose the whole entry for removal, so do not confirm that after a downgrade.
 - **One order decides whether a whole entry or a part of it is replaced.** The command had two shortcuts that could disagree, and agents judged the same pair in different ways. A statement such as "replaces the 90-day rule for archived projects" no longer counts as a replacement of the whole rule.
+- **Decisions from `research.md` are archived.** No step said where they go, so some runs put them into the Summary, some into a section with a name of its own, and some only reported them. They now go into `## Key Decisions` of the main plan, or into the section for decisions that the plan already has.
+- **A plan line that restates a removed requirement is updated.** Two rules disagreed, so some runs changed such a line and others only reported it. It is now changed when the feature says what holds instead, and the revision note has both wordings. Otherwise it is reported. Archiving the older feature again does not bring the old line back.
+- **The report names earlier features that are not in memory.** A feature that was archived out of order was not compared with them, and nothing said so.
+- **A rule for some cases only stays separate.** An item such as "the legal officer is also notified about tasks under a legal hold" was folded by some runs and kept apart by others.
+- **The report counts a feature's own earlier entries apart.** On a second archival they were counted as folded.
+- **The same number in two specs is no finding.** Features number their requirements from 1. The command still gives new numbers, but no longer reports this as a conflict.
 
 ### Fixed
 
 - **A settled plan value is not asked about again.** When the user had chosen between two plan values, the plan of the losing feature still held the old value, so archiving that feature again asked the same question and stopped the run. The decision is now read from the revision note of `plan.md`, also from notes that older versions wrote. A new value is still asked about.
+- **A cleared constitution conflict is not asked about again.** When the user had said that an item does not conflict with the constitution, every later archival of the same feature asked again. The decision is now a line in the revision notes. The question comes back when the item or the rule has changed.
+- **A fix that nothing confirms is marked.** A bug report with the status "Fixed" gave a gotcha in the agent file that read like a finished fix, although no annotation in the feature confirmed it. Its title now ends in `(fix not verified)` until one does and no task of the feature is marked as reopened for that bug.
+- **An unfilled constitution is not used as a set of rules.** The template that `specify init` installs holds placeholders and examples. They are no longer taken for rules, and the report says that the constitution was not filled in.
+- **A dependent entry can name several bases.** The list of contradictions had room for one, although an outcome can depend on a requirement and a story.
+- **A withheld change leaves the archived entry as it was.** When an archived item changed and the new text conflicted with the constitution, the command did not say what happens to the entry in main memory. It keeps its text, and the report names the change.
 
 ## [1.5.0] - 2027-01-01
 
