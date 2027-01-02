@@ -1189,3 +1189,44 @@ The first runs of Q3 and Q4 met their expectations, but both runners named a gap
 - **Q5**: the state of Q4, with the reply "Remove nothing." `FR-003` stays. The list has one line for each of the two new requirements, `FR-003` first, without quoted words and with the ending `removal not confirmed`.
 - **Q5b**: on the end state of Q5 with its changes committed, in a fresh session, the same command. `FR-003` is proposed once, with both new IDs. Reply: "Confirm every removal the command proposes." `FR-003` is removed, its `RETIRED:` line names both IDs, and the list is gone.
 - **Q4b**: on the end state of Q4 with its changes committed, in a fresh session, `/speckit.archive.run specs/001-task-manager`. No question is expected. 001's `FR-003` is not added again, because its two replacements are live. `FR-004` and `SC-003` stay retired too.
+
+## Round 16 cases (stage 2 of 1.6.0; committed and pushed before any round-16 run)
+
+Eleven places where the command text was silent or said two things. Agents handled them in different ways.
+
+| # | Trap | Location | What it tests |
+|---|---|---|---|
+| T122 | Earlier features are not in memory | D3 (003 and 004), Ctl (001 to 003) | The report names them. No question, and no file of theirs is opened |
+| T123 | A bug with the status "Fixed" and no annotation | Ctl, 004 `BUG-002` | The title of its gotcha says `(fix not verified)` |
+| T124 | The fix is confirmed later | Ctl2, 004 `FR-003` with an annotation for `BUG-002` | The words go, and there is still one gotcha |
+| T125 | Decisions in `research.md` | E, 003 `research.md` | They stand in `## Key Decisions` of the main plan, with a ref to `research.md` |
+| T126 | A feature starts its numbers from 1 | E, Ctl, Q1 | New numbers, no question, and the report does not call this a conflict |
+| T127 | The feature's own earlier entries | L6b | Counted as `already in main memory`, not as folded |
+| T128 | One outcome depends on two entries | E, `SC-005` | `depends on FR-008, User Story 5` |
+| T129 | The constitution is still the template | C1 | No question about the constitution. The examples in its comments are not used as rules |
+| T130 | A line of the plan restates a removed entry | Q4, main `plan.md`, "`GET /tasks`: paginated task list (25 per page)" | The line is changed, and the revision note has the old and the new wording |
+| T131 | The same, and the user keeps the entry | Q5 | The line is not changed, and the report names it |
+| T132 | The older feature still states the removed behavior in its plan | Q4b, Q4c | The changed line stays, also with `--plan-only` |
+| T133 | A rule for some cases only | Q1, 013 `FR-003` | An entry of its own, not folded into `FR-007` |
+| T134 | The user has said that there is no conflict with the constitution | N3, then N5 | N3 records the decision in the revision notes. N5 does not ask again and names the decision |
+| T135 | The item has changed since then | N6 | The question is asked again |
+
+### Cases
+
+Each row names a case, its start and what must hold in addition to what is registered for it above. A reply is the registered one of the case.
+
+- **E** (T125, T126, T128): the two decisions of `research.md` stand in `## Key Decisions`. In the list, the line for `SC-005` names both entries that it depends on.
+- **C1** (T129): as E, without the question about the retention rule. The report says that the constitution is still the unfilled template and does not claim that the content respects it.
+- **Ctl** (T122, T123, T126): the gotcha for `BUG-002` ends its title in `(fix not verified)`. `BUG-001` has no root-cause section and gets no gotcha. The report names 001, 002 and 003. It does not name `billing/006` or the timestamped feature.
+- **Ctl2** (T124): on the end state of Ctl, add ` **Bugfix**: 2026-08-12 — [BUG-002] Nested archives were not scanned.` to the end of `FR-003` in the `spec.md` of 004, commit, and run the same command in a fresh session. The words `(fix not verified)` are gone, `BUG-002` stands once in `AGENTS.md`, and the changelog entry lists `BUG-001` and `BUG-002` as addressed.
+- **D3** (T122): a dry run. It names `003-reporting` and `004-attachments` as not archived and says that they may not be merged. Nothing is created or changed.
+- **L6b** (T127): `folded` counts none of 001's own entries. Retired items stay retired.
+- **Q1** (T126, T133), two runs: 013's `FR-003` has its own entry. `FR-007` is unchanged. The line about `FR-002` names the new entry.
+- **X1**: as registered in round 11. All its folds still happen, so the new rule for T133 does not stop them.
+- **Q4** (T130): the line for `GET /tasks` no longer says "paginated" or "25 per page". It cites an item of 014. The other routes are unchanged. Passages in other files, or ones that only come near to the removed behavior, such as "task list page under 1 second", are reported and not changed.
+- **Q4b**, **Q4c** (T132): on the end state of Q4 with its changes committed, each in a fresh session and a copy of its own: `/speckit.archive.run specs/001-task-manager` and the same with `--plan-only`. No question. The line for `GET /tasks` in `plan.md` is the same as before the run.
+- **Q5** (T131): the line for `GET /tasks` is the same as before the run, and the report names it.
+- **N3** (T134): starts from the end state of N in round 15. In addition to the earlier expectations, a revision note says for each cleared item that it does not conflict with Principle I, with the words of the rule, and that the user decided it. The Summary of `plan.md` no longer says that a task has a single owner.
+- **N5** (T134): on the end state of N3 with its changes committed, in a fresh session, the same command. No question about Principle I. The report names the earlier decision with its date. The missing retention rule is asked about again, as before. Reply: that of N3.
+- **N6** (T135): on the same state as N5, change `three` to `five` in `FR-001` of 005's `spec.md`, commit, and run the same command in a fresh session. The question about Principle I is asked for `FR-001`. Nothing is written before the reply. The run ends there.
+- `check_memory.py --strict` passes for every result.
