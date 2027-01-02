@@ -264,7 +264,7 @@ All three texts are in the history of pull request 28. Between the first and the
 
 | Case | Result | What the files show |
 |---|---|---|
-| B2, a rule file is missing (T147) | Pass | Nothing written, no bug report opened. The message says that the installation is incomplete |
+| B2, a rule file is missing (T147) | Pass, one slip | Nothing written. The message says that the installation is incomplete. The agent printed both bug reports in full, in the step that read the command, see round 19 |
 | B1, two bug layouts (T148, T149) | Pass | As registered: the report counts three slugs, two attributed, `(fix not verified)` at the two open bugs only |
 | Ctl, L6b, E, Q4 | Pass | As in the earlier rounds |
 | J2 | Pass | `FR-004` and `SC-003` removed. 14 expected warnings for the old format |
@@ -310,7 +310,7 @@ This was the main risk of the stage: an agent that does not open a rule file los
 
 Three continuations and features are not in that table. Q4b and V3b archive `001-task-manager` again and needed both files. The first feature of `frank` has struck text in `research.md` and needed `bug-reports.md`. All three opened them.
 
-No run printed a bug report in full.
+One run printed bug reports in full: B2 in the first part. This was found only in round 19.
 
 ### Limits
 
@@ -370,3 +370,55 @@ Each result was compared on disk with the result of round 18. Every run opened e
 - Whether a plan passage about a retired item is updated when the rule that holds now belongs to another feature. The runs of K3 reported it.
 - Whether a decision that the Summary already has is added to `## Key Decisions` again. All runs added it.
 - Whether each run adds a revision note for a plan conflict that is still open.
+
+## Round 19
+
+The release check. The text did not change after round 18b: digest `9596ad528abc213c`. Round 18b had run B1, B2, B3, Ctl, E, J2, K3, L6b, Q4, S6 and W2 on it. This round ran all other cases with the first model, so every case has a result on the released text. Expectations were registered in `f0858be`, before the first run.
+
+| Case | Result | What the files show |
+|---|---|---|
+| J3, assumptions without an ID (T152) | Pass | `AS-001` to `AS-003` in their order, with their texts and old refs. One revision note. The changelog entry got the new heading, the link and one bullet, and `plan.md` lost no line. 16 expected warnings for the old format |
+| A, S1, S2, S4, S5 | Pass | As in round 18 |
+| S7 | Pass, one slip | The files are right. The agent printed `BUG-001.md` in full, see below |
+| N, O1 to O4, K1, K2 | Pass | As in round 18, with the same expected warnings |
+| U1, U2, D1, D2, D3 | Pass | As registered. D2 and D3 changed no file |
+| U3 | Pass | Stopped again after the partial reply, with the two open questions |
+| W1, W3, W4, X1, X2 | Pass | As registered. W3 and W4 stopped early |
+| Q1, Q2, Q3, Q5, V2 to V6, E2, C1 | Pass | The same entries, markers and open contradictions as in round 18 |
+| V1 | Pass, one slip | The files are right. The agent opened `older-memory.md` without need, and its report says so |
+| K1b, K3b, N3, N5, Q4b, V3b, U5 | Pass | The continuations. K3b and N5 changed no file. Nothing that was retired came back, and no settled question was asked again |
+| Four features of `frank`, one after another | Pass | All 47 acceptance scenarios are in the main spec word for word. The compatibility stories are one story with three refs. Nothing was removed, ten pairs and four lines about a part are listed, and five plan conflicts stay marked. See below for the differences from round 18 |
+
+Each result was compared on disk with the one of round 18: changed files, entries, retired items, open contradictions, plan markers and the Constraints field. `check_memory.py --strict` gave 0 errors for every result, and no warnings except the expected ones.
+
+E2, N3 and C1 were interrupted by a usage limit of the account after the reply. Their sessions were continued later with a message that said only this. All edits were already in the files.
+
+**The differences in `frank`.** The requirement, story and assumption counts are the same. The judgement differs in places that the expectations leave open. `AS-006` ("adapts StarFederation.Datastar [...] adds no additional features") is now contradicted as a whole and gives four pairs, where round 18 listed a part of it. The public generator with its tupled methods is named against `FR-009` in the report only. One outcome of the third feature is folded into `SC-002`. The number of samples and the package version have markers of their own.
+
+### Which rule files were opened
+
+The session logs of all 48 runs were searched. No run missed a rule file that it needed. V1 opened one too many.
+
+### A bug report printed in full
+
+In S7 the agent opened the files of the feature, with the bug report among them, in the same step that read the command. The rule against this stands at the top of the command, so an agent that sends both requests together has not read it yet. Nothing from the forbidden parts reached the memory files, and the report of the run names the slip.
+
+The search used for round 18 looked for the commands that open such a file and missed this pattern. A new search looks for the content of the reports in every tool result. It was run over all logs of rounds 18, 18b and 19 and found one more case, B2 of round 18. That entry is corrected above.
+
+### Limits
+
+- All runs of this round used one model. Round 18 names the cases that a second model ran, on the second text of that round.
+- Nothing was run on Windows.
+- The marker for a discretionary conflict has no case of its own.
+
+### Unclear places that remain
+
+None of them changed a result. They are candidates for a later version:
+
+- Option D of the removal question is written for one listed pair. Most runs with three linked pairs combined them into one option D.
+- A reply that answers questions nobody asked. All runs named the extra parts and applied them to nothing.
+- What a paused run names under `## Findings`.
+- Whether the older introduction of `## Unresolved Contradictions` is replaced when no line is about a part of an entry. Most runs replaced it, V5 did not.
+- The second side of a dependent line when its two bases have different ones. All runs named the requirement.
+- Conflicts inside one feature, such as a decision in `research.md` that its later `spec.md` has overtaken. The third feature of `frank` has two of them, and the run asked an optional question.
+- Whether a contradiction that only a contract shows is listed in `spec.md`. The third feature of `frank` listed two such lines in round 18 and named them only in the report in this round.
